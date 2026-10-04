@@ -26,6 +26,9 @@ documented counts are reviewed baselines, not substitutes for current evidence.
 
 1. Check the guide's source, privacy, and authorization prerequisites. Report
    missing input or approval rather than guessing values or source interpretation.
+   For retained media-plan execution in another checkout, use the guide's
+   [layout preflight](../../../docs/migration-operations.md#retained-plan-layout-preflight)
+   before requesting a private-artifact transfer.
 2. Use the documented dry run first. Check aggregate counts and contract
    versions against authenticated evidence; compare repeated results for the
    same command and inputs, not results from different pipeline phases.

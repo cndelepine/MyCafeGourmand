@@ -274,6 +274,32 @@ public records/manifests, and exact source bytes, then create private object
 trees. They accept no Azure credentials, account, container, destination, or
 overwrite option.
 
+### Retained-plan layout preflight
+
+Before requesting a transfer of retained private artifacts, check the current
+CLI's path and directory prerequisites in the selected checkout. Git carries
+the public records and manifests, not private staging, keys, or upload trees.
+
+Authenticated recipe and editorial staging must be inside that checkout's
+ignored `migration-output/`. `--upload-dir` must additionally be relative to the
+repository root and resolve below `migration-output/`. The approved database,
+upload archives, and original fingerprint key may remain at their authorized
+external paths. Do not substitute another repository root or use symlinks to
+evade these guards.
+
+The current recipe preflight also requires real `content/recipes/` and
+`public/recipes/` directories, even for a Blob-backed plan. Check these before
+requesting copies. `unsafe-destination` can have other causes: inspect the
+failing guard rather than assuming that creating a directory repairs it.
+Prerequisite local writes must be explicitly authorized; never put private
+inputs or source media under `public/`.
+
+If a copy is needed, obtain approval for the exact trees and destinations,
+leave originals unchanged, and verify owner-only access, no symlinks, exact
+tree closure, and per-file hashes against the originals. Rerun each requested
+canonical media-plan `--dry-run` with its original key before publication.
+Standalone manifest/object matching is not authenticated source validation.
+
 ### Recipe media
 
 Dry-run:

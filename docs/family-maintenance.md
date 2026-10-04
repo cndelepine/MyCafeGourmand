@@ -156,8 +156,14 @@ A useful status separates evidence into four groups:
 | External services | Owner-approved provider decisions and verified staging evidence for media, static legacy navigation pages, hosting, TLS, rollback, and artifact identity. Missing evidence is blocked or unverified. Contact is deferred and is not a launch gate. |
 | Production | Explicit approval and observed results for the exact production deployment, traffic, and DNS actions. Staging success is not production success. |
 
-Production release is currently blocked. `npm run build:release` intentionally
-fails until checked-in generation and output validation prove that every
+Use the relevant runbook's artifact profile and gate order: readiness to upload,
+post-upload acceptance, and production cutover are separate. For an
+access-gated test site, a successful sign-in or page-load report is manual smoke
+evidence, not verification of anonymous/nonmember denial or completion of
+required retained-artifact acceptance checks.
+
+Missing or failed launch gates block production. `npm run build:release`
+requires checked-in generation and output validation to prove that every
 validated historical source has a static HTTP 200 page with an immediate meta
 refresh, canonical URL, and visible fallback link that works without
 JavaScript. These pages preserve navigation but are not HTTP 301 redirects. Do
