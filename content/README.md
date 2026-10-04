@@ -13,6 +13,15 @@ supports two strict persisted document versions:
 The browser editor, URL moves, translation mutation, provenance locks, format
 rewrites, and authored media ingest are not part of this foundation.
 
+The separate [recipe editor contract](../docs/recipe-editor-contracts.md)
+specifies the future M0/B1 layer for editing **both existing and new recipes**:
+immutable v1 originals, complete standalone expanded-v2 exports, private
+drafts/history, and content-only publication enforcement. It does not change
+the current schemas or commands. The owner ratified the independent-validator
+architecture for local proof only; M1 awaits coordinator contract assessment.
+No real activation, browser editor, standing publishing authority or service
+readiness is implied.
+
 ## Requirements
 
 Run commands from the repository root with the Node.js version in `.nvmrc`:
