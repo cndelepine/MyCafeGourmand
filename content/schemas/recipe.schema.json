@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mycafegourmand.com/schemas/recipe.schema.json",
   "title": "My Cafe Gourmand persisted recipe document",
-  "description": "Strict persisted WordPress v1 and authored v2 recipe documents. Catalog-wide identity, route, redirect, translation, and reference closure are enforced by npm run recipes -- check.",
+  "description": "Strict persisted WordPress v1, authored v2 and provisional imported v2 recipe documents. Catalog-wide identity, route, redirect, translation, and reference closure are enforced by npm run recipes -- check.",
   "$comment": "This schema provides structural IDE validation, not complete publication validation. The x-runtime-invariants list and catalog-wide checks require npm run recipes -- check.",
   "x-field-usage": [
     {
@@ -122,7 +122,8 @@
     {
       "path": "editorial.*",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
         "provenance-only"
@@ -131,7 +132,8 @@
     {
       "path": "taxonomies[].name",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
         "published",
@@ -139,9 +141,10 @@
       ]
     },
     {
-      "path": "taxonomies[].slug",
+      "path": "taxonomies[].slug/taxonomy",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
         "published"
@@ -150,9 +153,11 @@
     {
       "path": "taxonomies[].scope/sourceId/sourceTaxonomyId",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
+        "published",
         "provenance-only"
       ]
     },
@@ -208,7 +213,8 @@
     {
       "path": "recipe.nutrition",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
         "structured-data"
@@ -248,18 +254,21 @@
       ]
     },
     {
-      "path": "recipe.*.sourceIndex/sourceId",
+      "path": "recipe.*.sourceIndex/displayIndex",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
+        "published",
         "provenance-only"
       ]
     },
     {
       "path": "recipe.*.mediaId/heroMediaId",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
         "published",
@@ -269,7 +278,8 @@
     {
       "path": "media[].path/alt/width/height",
       "versions": [
-        1
+        1,
+        2
       ],
       "uses": [
         "published",
@@ -279,7 +289,27 @@
     {
       "path": "media[].id/sourceId",
       "versions": [
-        1
+        1,
+        2
+      ],
+      "uses": [
+        "provenance-only"
+      ]
+    },
+    {
+      "path": "origin.*",
+      "versions": [
+        2
+      ],
+      "uses": [
+        "provenance-only"
+      ]
+    },
+    {
+      "path": "recipe.servingsAdvanced/servingsAdvancedEnabled",
+      "versions": [
+        1,
+        2
       ],
       "uses": [
         "provenance-only"
@@ -294,6 +324,395 @@
       "uses": [
         "published"
       ]
+    }
+  ],
+  "x-editor-field-contract": [
+    {
+      "path": "title",
+      "classification": "editable"
+    },
+    {
+      "path": "description",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.notes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.servings.raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.servings.value",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.servings.min",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.servings.max",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.servings.unit",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.servings.scalable",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.equipment[].name",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.equipment[].amount",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.equipment[].notes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.prep.raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.prep.minutes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.cook.raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.cook.minutes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.rest.raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.rest.minutes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.total.raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.total.minutes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.custom.label",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.custom.duration.raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.times.custom.duration.minutes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].name",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].name",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].pluralName",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].notes",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].quantity.raw",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].quantity.value",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].quantity.min",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].quantity.max",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].quantity.unit",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].quantity.scalable",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.instructionGroups[].name",
+      "classification": "editable"
+    },
+    {
+      "path": "recipe.instructionGroups[].steps[].text",
+      "classification": "editable"
+    },
+    {
+      "path": "media[].alt",
+      "classification": "editable"
+    },
+    {
+      "path": "seo.title",
+      "classification": "editable"
+    },
+    {
+      "path": "seo.description",
+      "classification": "editable"
+    },
+    {
+      "path": "schemaVersion",
+      "classification": "hidden"
+    },
+    {
+      "path": "kind",
+      "classification": "hidden"
+    },
+    {
+      "path": "id",
+      "classification": "hidden"
+    },
+    {
+      "path": "locale",
+      "classification": "hidden"
+    },
+    {
+      "path": "translationGroupId",
+      "classification": "hidden"
+    },
+    {
+      "path": "slug",
+      "classification": "hidden"
+    },
+    {
+      "path": "redirectFrom[]",
+      "classification": "hidden"
+    },
+    {
+      "path": "source.createdAt",
+      "classification": "hidden"
+    },
+    {
+      "path": "source.modifiedAt",
+      "classification": "hidden"
+    },
+    {
+      "path": "editorial.content",
+      "classification": "hidden"
+    },
+    {
+      "path": "editorial.excerpt",
+      "classification": "hidden"
+    },
+    {
+      "path": "taxonomies[].scope",
+      "classification": "hidden",
+      "policy": "Editorial category membership is editable using existing identities; other taxonomies stay hidden. Noncategory source IDs are retained locked, not fabricated."
+    },
+    {
+      "path": "taxonomies[].taxonomy",
+      "classification": "hidden",
+      "policy": "Editorial category membership is editable using existing identities; other taxonomies stay hidden. Noncategory source IDs are retained locked, not fabricated."
+    },
+    {
+      "path": "taxonomies[].name",
+      "classification": "hidden",
+      "policy": "Editorial category membership is editable using existing identities; other taxonomies stay hidden. Noncategory source IDs are retained locked, not fabricated."
+    },
+    {
+      "path": "taxonomies[].slug",
+      "classification": "hidden",
+      "policy": "Editorial category membership is editable using existing identities; other taxonomies stay hidden. Noncategory source IDs are retained locked, not fabricated."
+    },
+    {
+      "path": "taxonomies[].sourceId",
+      "classification": "hidden",
+      "policy": "Editorial category membership is editable using existing identities; other taxonomies stay hidden. Noncategory source IDs are retained locked, not fabricated."
+    },
+    {
+      "path": "taxonomies[].sourceTaxonomyId",
+      "classification": "hidden",
+      "policy": "Editorial category membership is editable using existing identities; other taxonomies stay hidden. Noncategory source IDs are retained locked, not fabricated."
+    },
+    {
+      "path": "recipe.servingsAdvancedEnabled",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.servingsAdvanced.diameter",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.servingsAdvanced.height",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.servingsAdvanced.length",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.servingsAdvanced.shape",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.servingsAdvanced.unit",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.servingsAdvanced.width",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.nutrition.calories.raw",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.nutrition.calories.value",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.nutrition.servingSize.raw",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.nutrition.servingSize.value",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.nutrition.servingUnit",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.equipment[].sourceIndex",
+      "classification": "hidden",
+      "exportField": "recipe.equipment[].displayIndex"
+    },
+    {
+      "path": "recipe.heroMediaId",
+      "classification": "hidden"
+    },
+    {
+      "path": "recipe.ingredientGroups[].sourceIndex",
+      "classification": "hidden",
+      "exportField": "recipe.ingredientGroups[].displayIndex"
+    },
+    {
+      "path": "recipe.ingredientGroups[].items[].sourceIndex",
+      "classification": "hidden",
+      "exportField": "recipe.ingredientGroups[].items[].displayIndex"
+    },
+    {
+      "path": "recipe.instructionGroups[].sourceIndex",
+      "classification": "hidden",
+      "exportField": "recipe.instructionGroups[].displayIndex"
+    },
+    {
+      "path": "recipe.instructionGroups[].steps[].sourceIndex",
+      "classification": "hidden",
+      "exportField": "recipe.instructionGroups[].steps[].displayIndex"
+    },
+    {
+      "path": "recipe.instructionGroups[].steps[].mediaId",
+      "classification": "hidden"
+    },
+    {
+      "path": "media[].id",
+      "classification": "hidden"
+    },
+    {
+      "path": "media[].sourceId",
+      "classification": "hidden"
+    },
+    {
+      "path": "media[].path",
+      "classification": "hidden"
+    },
+    {
+      "path": "media[].width",
+      "classification": "hidden"
+    },
+    {
+      "path": "media[].height",
+      "classification": "hidden"
+    },
+    {
+      "path": "source.system",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.postId",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.recipeId",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.postType",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.plugin",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.sourceSlug",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.editorialPostId",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.editorialSourceSlug",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.editorialPostType",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.editorialCreatedAt",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.editorialModifiedAt",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.wprmType",
+      "classification": "origin-only"
+    },
+    {
+      "path": "source.wprmTypePresent",
+      "classification": "origin-only"
+    },
+    {
+      "path": "recipe.equipment[].sourceId",
+      "classification": "origin-only"
     }
   ],
   "x-runtime-invariants": [
@@ -347,7 +766,8 @@
     {
       "code": "recipe-media-path-safety",
       "versions": [
-        1
+        1,
+        2
       ],
       "paths": [
         "media[].path"
@@ -357,7 +777,8 @@
     {
       "code": "wordpress-managed-media-identity",
       "versions": [
-        1
+        1,
+        2
       ],
       "paths": [
         "media[].id",
@@ -369,7 +790,8 @@
     {
       "code": "recipe-media-reference-closure",
       "versions": [
-        1
+        1,
+        2
       ],
       "paths": [
         "recipe.heroMediaId",
@@ -425,6 +847,43 @@
         "redirectFrom[]"
       ],
       "description": "WordPress content IDs must match plugin/recipe identity and uniquely sourced editorial permalinks must remain redirected."
+    },
+    {
+      "code": "imported-origin-and-publication-closure",
+      "versions": [
+        2
+      ],
+      "paths": [
+        "origin.*",
+        "id",
+        "locale",
+        "slug",
+        "translationGroupId",
+        "redirectFrom[]"
+      ],
+      "description": "Imported exports require independently digest-bound original identity, exact historical ownership, complete explicit selection and monotonic prior activation. They are not accepted in the original runtime tree."
+    },
+    {
+      "code": "reviewed-base-editing-pairs-and-dates",
+      "versions": [
+        2
+      ],
+      "paths": [
+        "recipe.*",
+        "publishedAt",
+        "modifiedAt"
+      ],
+      "description": "Unchanged tuples preserve exact absence/null/unions; changed tuples require deterministic coherence or explicit raw-only state against a stable reviewed base. Public dates require externally trusted factual export acceptance."
+    },
+    {
+      "code": "stable-display-index-uniqueness",
+      "versions": [
+        2
+      ],
+      "paths": [
+        "recipe.*.displayIndex"
+      ],
+      "description": "Stable hidden display indexes are unique within each group/item container and preserve imported keys/anchors; additions allocate unused indexes without inventing source IDs."
     },
     {
       "code": "normalized-display-text",
@@ -1935,6 +2394,9 @@
           ],
           "additionalProperties": false
         },
+        "origin": {
+          "type": "null"
+        },
         "redirectFrom": {
           "maxItems": 256,
           "type": "array",
@@ -2164,49 +2626,261 @@
                 }
               ]
             },
+            "servingsAdvancedEnabled": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nutrition": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "object",
+                          "properties": {
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            "value": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "raw"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "servingSize": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 65536
+                                },
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "raw"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "servingUnit": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "servingSize",
+                        "servingUnit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "null"
+                        },
+                        "servingSize": {
+                          "type": "object",
+                          "properties": {
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            "value": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "raw"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "servingUnit": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "servingSize",
+                        "servingUnit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "null"
+                        },
+                        "servingSize": {
+                          "type": "null"
+                        },
+                        "servingUnit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "servingSize",
+                        "servingUnit"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servingsAdvanced": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "diameter": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "length": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "shape": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "diameter",
+                    "height",
+                    "length",
+                    "shape",
+                    "unit",
+                    "width"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "equipment": {
-              "maxItems": 256,
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 65536
-                  },
-                  "amount": {
-                    "anyOf": [
-                      {
+              "anyOf": [
+                {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "displayIndex": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 65536
                       },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "notes": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 65536
+                      "amount": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
-                      {
-                        "type": "null"
+                      "notes": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
-                    ]
+                    },
+                    "required": [
+                      "name",
+                      "amount",
+                      "notes"
+                    ],
+                    "additionalProperties": false
                   }
                 },
-                "required": [
-                  "name",
-                  "amount",
-                  "notes"
-                ],
-                "additionalProperties": false
-              }
+                {
+                  "type": "null"
+                }
+              ]
             },
             "times": {
               "type": "object",
@@ -2420,6 +3094,11 @@
               "items": {
                 "type": "object",
                 "properties": {
+                  "displayIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
                   "name": {
                     "anyOf": [
                       {
@@ -2439,6 +3118,11 @@
                     "items": {
                       "type": "object",
                       "properties": {
+                        "displayIndex": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
                         "raw": {
                           "type": "string",
                           "minLength": 1,
@@ -2629,6 +3313,11 @@
               "items": {
                 "type": "object",
                 "properties": {
+                  "displayIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
                   "name": {
                     "anyOf": [
                       {
@@ -2648,6 +3337,11 @@
                     "items": {
                       "type": "object",
                       "properties": {
+                        "displayIndex": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
                         "text": {
                           "type": "string",
                           "minLength": 1,
@@ -2735,6 +3429,1319 @@
         "modifiedAt",
         "categories",
         "recipe",
+        "seo"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "number",
+          "const": 2
+        },
+        "kind": {
+          "type": "string",
+          "const": "recipe"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "locale": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr",
+            "ru"
+          ]
+        },
+        "translationGroupId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "system": {
+              "type": "string",
+              "const": "imported"
+            }
+          },
+          "required": [
+            "system"
+          ],
+          "additionalProperties": false
+        },
+        "origin": {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "number",
+              "const": 1
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "id",
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "redirectFrom": {
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          }
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 65536,
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modifiedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 65536,
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editorial": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "excerpt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "content",
+            "excerpt"
+          ],
+          "additionalProperties": false
+        },
+        "taxonomies": {
+          "maxItems": 512,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "recipe",
+                      "editorial"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "taxonomy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "sourceId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 65536
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sourceTaxonomyId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 65536,
+                    "pattern": "^\\d+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "slug": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              }
+            },
+            "required": [
+              "scope",
+              "taxonomy",
+              "sourceId",
+              "sourceTaxonomyId",
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "recipe": {
+          "type": "object",
+          "properties": {
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servings": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "value": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "min": {
+                          "not": {}
+                        },
+                        "max": {
+                          "not": {}
+                        },
+                        "unit": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scalable": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "raw",
+                        "value",
+                        "unit",
+                        "scalable"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "value": {
+                          "not": {}
+                        },
+                        "min": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "max": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "unit": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scalable": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "raw",
+                        "min",
+                        "max",
+                        "unit",
+                        "scalable"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "value": {
+                          "not": {}
+                        },
+                        "min": {
+                          "not": {}
+                        },
+                        "max": {
+                          "not": {}
+                        },
+                        "unit": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scalable": {
+                          "type": "boolean",
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "raw",
+                        "unit",
+                        "scalable"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servingsAdvancedEnabled": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nutrition": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "object",
+                          "properties": {
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            "value": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "raw"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "servingSize": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 65536
+                                },
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "raw"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "servingUnit": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "servingSize",
+                        "servingUnit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "null"
+                        },
+                        "servingSize": {
+                          "type": "object",
+                          "properties": {
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            "value": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "raw"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "servingUnit": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "servingSize",
+                        "servingUnit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "null"
+                        },
+                        "servingSize": {
+                          "type": "null"
+                        },
+                        "servingUnit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "servingSize",
+                        "servingUnit"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servingsAdvanced": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "diameter": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "length": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "shape": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "diameter",
+                    "height",
+                    "length",
+                    "shape",
+                    "unit",
+                    "width"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "equipment": {
+              "anyOf": [
+                {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "displayIndex": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 65536
+                      },
+                      "amount": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "notes": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "displayIndex",
+                      "name",
+                      "amount",
+                      "notes"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "times": {
+              "type": "object",
+              "properties": {
+                "prep": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "minutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "raw",
+                        "minutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cook": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "minutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "raw",
+                        "minutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rest": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "minutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "raw",
+                        "minutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "total": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "minutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "raw",
+                        "minutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "custom": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "duration": {
+                          "type": "object",
+                          "properties": {
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            "minutes": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "raw",
+                            "minutes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "duration"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "prep",
+                "cook",
+                "rest",
+                "total",
+                "custom"
+              ],
+              "additionalProperties": false
+            },
+            "heroMediaId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ingredientGroups": {
+              "minItems": 1,
+              "maxItems": 128,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "displayIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 65536
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 512,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "displayIndex": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "raw": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "quantity": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "raw": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 65536
+                                    },
+                                    "value": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    "min": {
+                                      "not": {}
+                                    },
+                                    "max": {
+                                      "not": {}
+                                    },
+                                    "unit": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 65536
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "scalable": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "raw",
+                                    "value",
+                                    "unit",
+                                    "scalable"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "raw": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 65536
+                                    },
+                                    "value": {
+                                      "not": {}
+                                    },
+                                    "min": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    "max": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    "unit": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 65536
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "scalable": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "raw",
+                                    "min",
+                                    "max",
+                                    "unit",
+                                    "scalable"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "raw": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 65536
+                                    },
+                                    "value": {
+                                      "not": {}
+                                    },
+                                    "min": {
+                                      "not": {}
+                                    },
+                                    "max": {
+                                      "not": {}
+                                    },
+                                    "unit": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 65536
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "scalable": {
+                                      "type": "boolean",
+                                      "const": false
+                                    }
+                                  },
+                                  "required": [
+                                    "raw",
+                                    "unit",
+                                    "scalable"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "pluralName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "notes": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "displayIndex",
+                        "raw",
+                        "quantity",
+                        "name",
+                        "notes"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "displayIndex",
+                  "name",
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "instructionGroups": {
+              "minItems": 1,
+              "maxItems": 128,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 65536
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "displayIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "maxItems": 512,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "displayIndex": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 65536
+                        },
+                        "mediaId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 65536
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "displayIndex",
+                        "text",
+                        "mediaId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayIndex",
+                  "steps"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "notes",
+            "servings",
+            "times",
+            "heroMediaId",
+            "ingredientGroups",
+            "instructionGroups"
+          ],
+          "additionalProperties": false
+        },
+        "media": {
+          "maxItems": 512,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "sourceId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 65536,
+                    "pattern": "^\\d+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "alt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 65536
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "width": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "height": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "sourceId",
+              "path",
+              "alt",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "seo": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "description"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "locale",
+        "translationGroupId",
+        "slug",
+        "source",
+        "origin",
+        "redirectFrom",
+        "title",
+        "description",
+        "publishedAt",
+        "modifiedAt",
+        "editorial",
+        "taxonomies",
+        "recipe",
+        "media",
         "seo"
       ],
       "additionalProperties": false

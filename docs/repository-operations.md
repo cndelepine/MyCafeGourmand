@@ -3,6 +3,36 @@
 This document covers repository automation and GitHub settings. It does not
 provision Azure resources, deploy the site, or select an external service.
 
+## Provisional content-publication policy
+
+The local M1 foundation in `src/content/recipe-publication-policy.ts` models the
+[reviewed independent-validator contract](recipe-editor-contracts.md#d6-concrete-candidate-independent-enforcement-design).
+It is not an Actions workflow or installed App. An exhaustive bounded whole-tree
+comparison permits only the one selected canonical EN/FR/RU export and the exact
+publication index, with regular-file modes and exact noncontent checkpoint bytes.
+Originals, code, schemas, inventory, manifests, workflows, lockfiles and documents
+are outside that content lane. The mandatory trusted callback validates the full
+prospective catalog and media closure, not a changed-file subset.
+
+Checkpoint admission and immutable publication receipts are separate externally
+authenticated inputs, never browser/candidate flags. Code admission requires exact
+owner and independent eligible human review bindings; the distinct validator-App
+issuer cannot be the writer or Actions App. Head/base/tree/checkpoint, original and
+prior-index digests, selected revision/public base/export and catalog/media facts
+are bound and refreshed through explicit CAS. Unrelated queued edits regenerate a
+sorted index without losing the selected revision; same-recipe conflicts fail
+explicitly. Pure save/restore/fence helpers are **not a durable queue or private
+store**, and workflow concurrency is not substituted for either.
+
+Local tests use explicitly synthetic authority/issuer facts. The full-corpus proof
+exercises the real catalog callback against a complete reviewed Git checkpoint tree.
+It does not establish real required-check head/merge association, an App installation,
+independent reviewer access, standing Mom authority or configured GitHub enforcement.
+Those require the separately authorized scratch experiment and later service/policy
+approval. The current owner-only family workflow and all production/upstream gates
+are unchanged; routine Mom publication is the product goal, not a claim about today's
+settings. No settings, credentials or external service are changed by this code.
+
 ## Versioned automation
 
 | File | Responsibility |

@@ -28,21 +28,21 @@ export const recipeRuntimeOnlyInvariants = Object.freeze([
   },
   {
     code: "recipe-media-path-safety",
-    versions: [1],
+    versions: [1, 2],
     paths: ["media[].path"],
     description:
       "Media paths require canonical safe local object keys and an approved managed or local namespace."
   },
   {
     code: "wordpress-managed-media-identity",
-    versions: [1],
+    versions: [1, 2],
     paths: ["media[].id", "media[].sourceId", "media[].path"],
     description:
       "Managed WordPress media IDs and source IDs must match the attachment ID encoded in the path."
   },
   {
     code: "recipe-media-reference-closure",
-    versions: [1],
+    versions: [1, 2],
     paths: [
       "recipe.heroMediaId",
       "recipe.instructionGroups[].steps[].mediaId",
@@ -75,6 +75,24 @@ export const recipeRuntimeOnlyInvariants = Object.freeze([
     paths: ["id", "source.*", "redirectFrom[]"],
     description:
       "WordPress content IDs must match plugin/recipe identity and uniquely sourced editorial permalinks must remain redirected."
+  },
+  {
+    code: "imported-origin-and-publication-closure",
+    versions: [2],
+    paths: ["origin.*", "id", "locale", "slug", "translationGroupId", "redirectFrom[]"],
+    description: "Imported exports require independently digest-bound original identity, exact historical ownership, complete explicit selection and monotonic prior activation. They are not accepted in the original runtime tree."
+  },
+  {
+    code: "reviewed-base-editing-pairs-and-dates",
+    versions: [2],
+    paths: ["recipe.*", "publishedAt", "modifiedAt"],
+    description: "Unchanged tuples preserve exact absence/null/unions; changed tuples require deterministic coherence or explicit raw-only state against a stable reviewed base. Public dates require externally trusted factual export acceptance."
+  },
+  {
+    code: "stable-display-index-uniqueness",
+    versions: [2],
+    paths: ["recipe.*.displayIndex"],
+    description: "Stable hidden display indexes are unique within each group/item container and preserve imported keys/anchors; additions allocate unused indexes without inventing source IDs."
   },
   {
     code: "normalized-display-text",

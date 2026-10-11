@@ -6,21 +6,102 @@ supports two strict persisted document versions:
 - **v1** is frozen WordPress migration output. Do not clean up its IDs, source
   indexes, taxonomy metadata, raw editorial HTML, historical slugs, or media
   provenance.
-- **v2** is the smaller format for genuinely new recipes authored in this
-  repository. The catalog derives runtime indexes and category bookkeeping when
-  it loads v2.
+- **v2 authored** remains source-neutral and image-free. Existing documents keep
+  optional absence and explicit null semantics. Optional stable display indexes,
+  advanced servings and nutrition are now supported without inventing source IDs.
+- **v2 imported** is a provisional complete standalone working/export document
+  with digest-bound original identity, ordered taxonomies, editorial HTML,
+  original public dates, media and stable hidden display indexes. It is accepted
+  only by the explicit proof resolver, **not** the original runtime recipe tree.
 
 The browser editor, URL moves, translation mutation, provenance locks, format
 rewrites, and authored media ingest are not part of this foundation.
 
 The separate [recipe editor contract](../docs/recipe-editor-contracts.md)
-specifies the future M0/B1 layer for editing **both existing and new recipes**:
+specifies the M0/B1 contract for editing **both existing and new recipes**:
 immutable v1 originals, complete standalone expanded-v2 exports, private
-drafts/history, and content-only publication enforcement. It does not change
-the current schemas or commands. The owner ratified the independent-validator
-architecture for local proof only; M1 awaits coordinator contract assessment.
-No real activation, browser editor, standing publishing authority or service
-readiness is implied.
+drafts/history, and content-only publication enforcement. The local M1 foundation
+implements the provisional schemas, converter, resolver, editing helpers,
+media partitions and offline policy proof. The owner ratified the independent
+validator architecture for local proof only. No real activation, browser editor,
+standing publishing authority or service readiness is implied.
+
+## Local publication foundation proof
+
+The public application still loads the original recipe tree. No checked-in
+publication index or recipe exports activate this layer. The proposed export
+root is `content/published-recipes/<locale>/<slug>.json`; its separate index is
+`content/recipe-publication-index.json`. An imported file in the original tree
+fails explicitly. Complete exports are not overlays or normalized runtime records.
+
+Run with the exact `.nvmrc` runtime and an explicitly reviewed checkpoint:
+
+```sh
+npm run recipes:prove-publication -- \
+  --checkpoint <exact-reviewed-40-character-commit> \
+  --report <new-absolute-private-report-path> \
+  --check --build-ci
+```
+
+The report must be new and outside the checkout. It contains aggregate results,
+per-file original digests, original identity/route evidence and consumer digests,
+not recipe wording or private drafts. This dry projection writes no original,
+export or activation index. The optional checks generate only nondeployable local
+build artifacts. A unique sanitized incomplete draft exists in controlled private
+scratch during checks/build; exact candidate exports, repository refs, public
+output (including Flight/search/sitemap), deployment metadata and captured logs
+are checked for its absence. Only that newly created scratch is removed.
+
+The complete corpus is compared through the actual shared recipe renderer,
+print article, 1x/2x/3x scaling helpers, JSON-LD, metadata, category identity,
+search cards/documents, public static routes, legacy manifest and sitemap.
+No rendered content or consumer value is normalized away. Whole-build IDs,
+hashed bundle filenames and Flight transport representations are not compared;
+the generated artifact remains subject to ordinary output checks.
+Module-scope tests seed data loss, stale tuples, routes, missing activation,
+media, CAS, checkpoint/receipt and checker-issuer corruption.
+
+`src/content/recipe-editor-fields.ts` enumerates the reviewed field preservation
+rules. Noncategory taxonomy source IDs are conservatively retained as locked
+evidence; they are not invented for additions or used as mutable provenance.
+Original display indexes become hidden `displayIndex` fields and the adapter
+restores the existing runtime keys/anchors. New indexes use unused values.
+Legacy authored documents can initialize these indexes from the exact reviewed
+base before form editing without rewriting the original file.
+
+Changed ingredient/quantity/servings/duration/nutrition tuples require the
+deterministic editing serializers or an explicit raw-only representation.
+Untouched imported tuples are not reparsed. Unsupported ingredient text clears
+quantity, plural and notes and retains exact text as the uninterpreted name;
+unsupported quantity/servings clears numbers/unit/scaling, duration clears
+minutes, and nutrition omits value. Numeric helper output is deliberately narrow;
+it does not guess locale grammar. Draft saves/no-op conversion do not advance
+public dates; changed/new exports require exact externally trusted acceptance
+facts. A restore is a new CAS revision/export, never index deactivation.
+
+Ordinary publication preserves hidden nutrition exactly against the accepted
+base, including absent/null containers, amounts and serving unit, for imported
+and existing authored exports. The pure nutrition serializers and raw-only
+helpers prove coherence only; they do not grant advanced editing authority.
+Exposing nutrition editing still requires separate reviewed D3 controls/proof.
+The publication index loader uses shared Windows-aware cross-API identity
+matching while retaining full same-API descriptor, path and parent snapshots.
+
+Media partitions validate record references, authenticated master/current
+delivery/justified retention, and exact output-seen keys together. The provisional
+resolver remains reference-preserving: removed/replaced photo bindings are
+blocked while real retention/recovery is unverified. Local partition simulations
+are not proof that remote objects are retained or recoverable. New media ingest
+is still B5.
+
+The offline policy accepts only one exact selected export plus the exact
+regenerated index. It compares the complete noncontent tree against an externally
+admitted checkpoint and binds an externally authorized immutable revision receipt.
+Its real full-corpus callback validates the resolver and media closures. Synthetic
+App/reviewer/receipt facts in the proof are explicitly **offline fixtures**, not
+real GitHub admission or authority. No candidate code is executed by that callback.
+Browser/private storage, real required-App capability, standing delegation,
+service setup, runtime activation and deployment remain separate gates.
 
 ## Requirements
 
@@ -270,10 +351,13 @@ Regenerate the checked-in IDE schema only after changing the persisted schema:
 
 ```sh
 npm run recipes -- schema --write
+npm run recipes:publication-schema
 ```
 
 VS Code associates `content/schemas/recipe.schema.json` with all three recipe
-locale folders. JSON Schema provides strict structural assistance, not complete
+locale folders and provisional export folders. The exact publication-index path
+has its own strict IDE schema; a separate inventory schema describes externally
+admitted original evidence. JSON Schema provides strict structural assistance, not complete
 standalone publication validation. Its machine-readable
 `x-runtime-invariants` array enumerates checks that require repository runtime
 logic:

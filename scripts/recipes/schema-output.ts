@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { recipeFieldClassifications } from "../../src/content/recipe-field-usage";
+import { recipeEditorFieldContract } from "../../src/content/recipe-editor-fields";
 import { recipeRuntimeOnlyInvariants } from "../../src/content/recipe-runtime-invariants";
 import { persistedRecipeDocumentSchema } from "../../src/content/schema";
 import { ensureDirectory, serializeJson, writeAtomicFile } from "./files";
@@ -16,13 +17,14 @@ export function createRecipeJsonSchema() {
     $id: "https://mycafegourmand.com/schemas/recipe.schema.json",
     title: "My Cafe Gourmand persisted recipe document",
     description:
-      "Strict persisted WordPress v1 and authored v2 recipe documents. " +
+      "Strict persisted WordPress v1, authored v2 and provisional imported v2 recipe documents. " +
       "Catalog-wide identity, route, redirect, translation, and reference closure " +
       "are enforced by npm run recipes -- check.",
     $comment:
       "This schema provides structural IDE validation, not complete publication validation. " +
       "The x-runtime-invariants list and catalog-wide checks require npm run recipes -- check.",
     "x-field-usage": recipeFieldClassifications,
+    "x-editor-field-contract": recipeEditorFieldContract,
     "x-runtime-invariants": recipeRuntimeOnlyInvariants,
     ...structuralSchema
   };

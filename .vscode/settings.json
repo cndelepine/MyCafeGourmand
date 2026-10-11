@@ -4,9 +4,16 @@
       "fileMatch": [
         "/content/recipes/en/*.json",
         "/content/recipes/fr/*.json",
-        "/content/recipes/ru/*.json"
+        "/content/recipes/ru/*.json",
+        "/content/published-recipes/en/*.json",
+        "/content/published-recipes/fr/*.json",
+        "/content/published-recipes/ru/*.json"
       ],
       "url": "./content/schemas/recipe.schema.json"
+    },
+    {
+      "fileMatch": ["/content/recipe-publication-index.json"],
+      "url": "./content/schemas/recipe-publication-index.schema.json"
     }
   ]
 }

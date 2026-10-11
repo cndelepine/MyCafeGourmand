@@ -458,14 +458,17 @@ const authoredCategorySchema = z.strictObject({
 });
 
 const authoredEquipmentItemSchema = z.strictObject({
+  displayIndex: z.number().int().nonnegative().safe().optional(),
   name: nonEmptyStringSchema,
   amount: nonEmptyStringSchema.nullable(),
   notes: nonEmptyStringSchema.nullable()
 });
 
 const authoredIngredientGroupSchema = z.strictObject({
+  displayIndex: z.number().int().nonnegative().safe().optional(),
   name: nonEmptyStringSchema.nullable(),
   items: z.array(z.strictObject({
+    displayIndex: z.number().int().nonnegative().safe().optional(),
     raw: nonEmptyStringSchema,
     quantity: quantitySchema.nullable(),
     name: nonEmptyStringSchema,
@@ -475,8 +478,10 @@ const authoredIngredientGroupSchema = z.strictObject({
 });
 
 const authoredInstructionGroupSchema = z.strictObject({
+  displayIndex: z.number().int().nonnegative().safe().optional(),
   name: nonEmptyStringSchema.nullable(),
   steps: z.array(z.strictObject({
+    displayIndex: z.number().int().nonnegative().safe().optional(),
     text: nonEmptyStringSchema
   })).min(1).max(recipeContentLimits.maxStepsPerGroup)
 });
@@ -484,9 +489,12 @@ const authoredInstructionGroupSchema = z.strictObject({
 const authoredRecipeBodySchema = z.strictObject({
   notes: nonEmptyStringSchema.nullable(),
   servings: quantitySchema.nullable(),
+  servingsAdvancedEnabled: z.boolean().nullable().optional(),
+  nutrition: nutritionSchema.nullable().optional(),
+  servingsAdvanced: servingsAdvancedSchema.nullable().optional(),
   equipment: z.array(authoredEquipmentItemSchema)
     .max(recipeContentLimits.maxEquipment)
-    .optional(),
+    .nullable().optional(),
   times: z.strictObject({
     prep: durationSchema.nullable(),
     cook: durationSchema.nullable(),
@@ -553,6 +561,7 @@ export const authoredRecipeDocumentV2Schema = z.strictObject({
     recordId: authoredRecordIdSchema,
     createdAt: timestampSchema
   }),
+  origin: z.null().optional(),
   redirectFrom: z.array(redirectFromPathSchema).max(recipeContentLimits.maxRedirects),
   title: nonEmptyStringSchema,
   description: nonEmptyStringSchema.nullable(),
@@ -573,11 +582,100 @@ export const authoredRecipeDocumentV2Schema = z.strictObject({
       path: ["id"]
     });
   }
+  const containers = [
+    record.recipe.ingredientGroups,
+    record.recipe.instructionGroups,
+    record.recipe.equipment ?? [],
+    ...record.recipe.ingredientGroups.map((group) => group.items),
+    ...record.recipe.instructionGroups.map((group) => group.steps)
+  ];
+  if (containers.some((entries) => new Set(entries.map((entry, index) => entry.displayIndex ?? index)).size !== entries.length)) {
+    context.addIssue({ code: "custom", message: "Effective authored display indexes must be unique.", path: ["recipe"] });
+  }
 });
 
-export const persistedRecipeDocumentSchema = z.discriminatedUnion("schemaVersion", [
+const displayIndexSchema = z.number().int().nonnegative().safe();
+
+export const recipeOriginSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  id: nonEmptyStringSchema,
+  path: nonEmptyStringSchema,
+  sha256: z.string().regex(/^[a-f0-9]{64}$/u)
+});
+
+export const importedRecipeDocumentV2Schema = z.strictObject({
+  schemaVersion: z.literal(2),
+  kind: z.literal("recipe"),
+  id: nonEmptyStringSchema,
+  locale: localeSchema,
+  translationGroupId: nonEmptyStringSchema.nullable(),
+  slug: recipeFileSlugSchema,
+  source: z.strictObject({ system: z.literal("imported") }),
+  origin: recipeOriginSchema,
+  redirectFrom: wordpressRecipeRecordV1Schema.shape.redirectFrom,
+  title: nonEmptyStringSchema,
+  description: nonEmptyStringSchema.nullable(),
+  publishedAt: timestampSchema.nullable(),
+  modifiedAt: timestampSchema.nullable(),
+  editorial: wordpressRecipeRecordV1Schema.shape.editorial,
+  taxonomies: wordpressRecipeRecordV1Schema.shape.taxonomies,
+  recipe: z.strictObject({
+    ...wordpressRecipeRecordV1Schema.shape.recipe.shape,
+    equipment: z.array(z.strictObject({
+      ...authoredEquipmentItemSchema.shape,
+      displayIndex: displayIndexSchema
+    })).max(recipeContentLimits.maxEquipment).nullable().optional(),
+    ingredientGroups: z.array(z.strictObject({
+      ...authoredIngredientGroupSchema.shape,
+      displayIndex: displayIndexSchema,
+      items: z.array(z.strictObject({
+        ...authoredIngredientGroupSchema.shape.items.element.shape,
+        displayIndex: displayIndexSchema
+      })).min(1).max(recipeContentLimits.maxIngredientsPerGroup)
+    })).min(1).max(recipeContentLimits.maxIngredientGroups),
+    instructionGroups: z.array(z.strictObject({
+      name: nonEmptyStringSchema.nullable(),
+      displayIndex: displayIndexSchema,
+      steps: z.array(z.strictObject({
+        displayIndex: displayIndexSchema,
+        text: nonEmptyStringSchema,
+        mediaId: nonEmptyStringSchema.nullable()
+      })).min(1).max(recipeContentLimits.maxStepsPerGroup)
+    })).min(1).max(recipeContentLimits.maxInstructionGroups)
+  }),
+  media: wordpressRecipeRecordV1Schema.shape.media,
+  seo: authoredSeoSchema
+}).superRefine((record, context) => {
+  addRecipeRedirectIssues(record, context);
+  if (record.id !== record.origin.id) {
+    context.addIssue({ code: "custom", message: "Imported identity must match origin.", path: ["id"] });
+  }
+  const references = new Set([
+    record.recipe.heroMediaId,
+    ...record.recipe.instructionGroups.flatMap((group) => group.steps.map((step) => step.mediaId))
+  ].filter((id): id is string => id !== null));
+  const ids = new Set(record.media.map((media) => media.id));
+  const paths = new Set(record.media.map((media) => recipeMediaPathKey(media.path)));
+  if (ids.size !== record.media.length || paths.size !== record.media.length
+    || ids.size !== references.size || [...references].some((id) => !ids.has(id))) {
+    context.addIssue({ code: "custom", message: "Imported media reference closure must be exact.", path: ["media"] });
+  }
+  const containers = [
+    record.recipe.ingredientGroups,
+    record.recipe.instructionGroups,
+    record.recipe.equipment ?? [],
+    ...record.recipe.ingredientGroups.map((group) => group.items),
+    ...record.recipe.instructionGroups.map((group) => group.steps)
+  ];
+  if (containers.some((entries) => new Set(entries.map((entry) => entry.displayIndex)).size !== entries.length)) {
+    context.addIssue({ code: "custom", message: "Stable display indexes must be unique within each container.", path: ["recipe"] });
+  }
+});
+
+export const persistedRecipeDocumentSchema = z.union([
   wordpressRecipeRecordV1Schema,
-  authoredRecipeDocumentV2Schema
+  authoredRecipeDocumentV2Schema,
+  importedRecipeDocumentV2Schema
 ]);
 
 export type WordPressRecipeRecordV1 = z.infer<
@@ -587,6 +685,7 @@ export type AuthoredRecipeInput = z.infer<typeof authoredRecipeInputSchema>;
 export type AuthoredRecipeDocumentV2 = z.infer<
   typeof authoredRecipeDocumentV2Schema
 >;
+export type ImportedRecipeDocumentV2 = z.infer<typeof importedRecipeDocumentV2Schema>;
 export type PersistedRecipeDocument = z.infer<
   typeof persistedRecipeDocumentSchema
 >;
@@ -610,32 +709,32 @@ function normalizeAuthoredRecipe(
     })),
     recipe: {
       ...document.recipe,
-      servingsAdvancedEnabled: undefined,
-      nutrition: undefined,
-      servingsAdvanced: undefined,
-      equipment: document.recipe.equipment?.map((item, sourceIndex) => ({
+      servingsAdvancedEnabled: document.recipe.servingsAdvancedEnabled,
+      nutrition: document.recipe.nutrition,
+      servingsAdvanced: document.recipe.servingsAdvanced,
+      equipment: document.recipe.equipment === null ? null : document.recipe.equipment?.map((item, sourceIndex) => ({
         ...item,
-        sourceIndex,
+        sourceIndex: item.displayIndex ?? sourceIndex,
         sourceId: null
       })),
       heroMediaId: null,
       ingredientGroups: document.recipe.ingredientGroups.map(
         (group, sourceIndex) => ({
           ...group,
-          sourceIndex,
+          sourceIndex: group.displayIndex ?? sourceIndex,
           items: group.items.map((item, itemIndex) => ({
             ...item,
-            sourceIndex: itemIndex
+            sourceIndex: item.displayIndex ?? itemIndex
           }))
         })
       ),
       instructionGroups: document.recipe.instructionGroups.map(
         (group, sourceIndex) => ({
           ...group,
-          sourceIndex,
+          sourceIndex: group.displayIndex ?? sourceIndex,
           steps: group.steps.map((step, stepIndex) => ({
             ...step,
-            sourceIndex: stepIndex,
+            sourceIndex: step.displayIndex ?? stepIndex,
             mediaId: null
           }))
         })
@@ -645,12 +744,45 @@ function normalizeAuthoredRecipe(
   };
 }
 
+export function normalizeRecipeDocument(document: AuthoredRecipeDocumentV2): ReturnType<typeof normalizeAuthoredRecipe>;
+export function normalizeRecipeDocument(document: ImportedRecipeDocumentV2): ReturnType<typeof normalizeImportedRecipe>;
+export function normalizeRecipeDocument(document: WordPressRecipeRecordV1): WordPressRecipeRecordV1;
+export function normalizeRecipeDocument(document: PersistedRecipeDocument):
+  WordPressRecipeRecordV1 | ReturnType<typeof normalizeAuthoredRecipe> | ReturnType<typeof normalizeImportedRecipe>;
 export function normalizeRecipeDocument(
   document: PersistedRecipeDocument
 ) {
-  return document.schemaVersion === 1
-    ? document
-    : normalizeAuthoredRecipe(document);
+  if (document.schemaVersion === 1) {
+    return document;
+  }
+  if (document.source.system === "authored") {
+    return normalizeAuthoredRecipe(authoredRecipeDocumentV2Schema.parse(document));
+  }
+  return normalizeImportedRecipe(importedRecipeDocumentV2Schema.parse(document));
+}
+
+function normalizeImportedRecipe(document: ImportedRecipeDocumentV2) {
+  return {
+    ...document,
+    recipe: {
+      ...document.recipe,
+      equipment: document.recipe.equipment === null
+        ? null
+        : document.recipe.equipment?.map(({ displayIndex, ...item }) => ({
+          ...item, sourceIndex: displayIndex, sourceId: null
+        })),
+      ingredientGroups: document.recipe.ingredientGroups.map(({ displayIndex, items, ...group }) => ({
+        ...group,
+        sourceIndex: displayIndex,
+        items: items.map(({ displayIndex: itemIndex, ...item }) => ({ ...item, sourceIndex: itemIndex }))
+      })),
+      instructionGroups: document.recipe.instructionGroups.map(({ displayIndex, steps, ...group }) => ({
+        ...group,
+        sourceIndex: displayIndex,
+        steps: steps.map(({ displayIndex: stepIndex, ...step }) => ({ ...step, sourceIndex: stepIndex }))
+      }))
+    }
+  };
 }
 
 export type Quantity = z.infer<typeof quantitySchema>;

@@ -962,6 +962,9 @@ test("report, schema, formatting checks, and CLI help are deterministic and stri
       "authored-timestamp-order",
       "catalog-record-and-file-closure",
       "wordpress-source-identity-and-route",
+      "imported-origin-and-publication-closure",
+      "reviewed-base-editing-pairs-and-dates",
+      "stable-display-index-uniqueness",
       "normalized-display-text"
     ]
   );

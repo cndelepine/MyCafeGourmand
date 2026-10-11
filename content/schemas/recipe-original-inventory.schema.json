@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "const": "recipe-original-inventory"
+    },
+    "entries": {
+      "maxItems": 1024,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr",
+              "ru"
+            ]
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "number",
+                "const": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "id",
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "translationGroupId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canonicalPath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "redirectFrom": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            }
+          },
+          "sourceRoute": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "origin",
+          "translationGroupId",
+          "canonicalPath",
+          "redirectFrom",
+          "sourceRoute"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "$id": "https://mycafegourmand.com/schemas/recipe-original-inventory.schema.json",
+  "description": "Provisional digest-bound original evidence. Structural validity is not independent checkpoint admission or authorization; the trusted digest is supplied outside the candidate."
+}
