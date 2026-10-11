@@ -5,6 +5,9 @@ This is the local M0/B1 contract for a future private browser editor covering
 Mom's content-only self-publication without per-recipe approval by Alex.
 It specifies implementation boundaries; it does not activate an editor,
 change a schema, grant standing publishing authority, or authorize services.
+The separately owner-authorized [M2/B2 local proof](private-recipe-editor.md)
+implements an exploratory French-default form/history/restore/simulation using
+synthetic fixtures only. It does not activate public recipes or a real service.
 
 The public site remains Next.js static export. No public API route, Server
 Action, request-time backend, contact service, or email-link substitute is
@@ -32,7 +35,8 @@ enforcement gap, return to M0; do not substitute a
 service-only allowlist, blanket bypass, external content bundle, or Alex's
 per-recipe approval. The provisional expanded schema, converter, explicit resolver,
 editing helpers, media partitions and offline policy are implemented separately
-from this contract. No UI or runtime activation is implemented.
+from this contract. The separately invoked local proof UI is outside the public
+app; no runtime catalog activation is implemented.
 
 The later capability experiment is separate: it needs authorization for a
 scratch repository and its settings before M3. Documented design feasibility
@@ -716,12 +720,14 @@ draft remains private while the optional checks/build run; the canary scanner al
 has a seeded-leak negative test. No fixed canary or real unpublished source is stored
 in Git.
 
-M2 remains a separately authorized private/local sanitized editor proof with
+M2 is a separately authorized private/local sanitized editor proof with
 chosen Mom UI language, shared-renderer private preview, history/view/restore,
 stale-tab recovery and visibly simulated Publish. The unassisted task script
 must persist all intended edits with zero unintended loss before service
 selection/integration. B5 byte ingest and B6 URLs/translations stay deferred.
 No CMS/provider/auth/host is selected as an incidental contract decision.
+Its [implementation and evidence boundaries](private-recipe-editor.md) keep
+Mom's unassisted acceptance **UNPERFORMED** until the actual human session.
 
 ## Official GitHub evidence
 

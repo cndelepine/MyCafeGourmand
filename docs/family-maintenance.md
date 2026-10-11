@@ -5,16 +5,18 @@ an AI coding agent. The agent must also follow root
 [`AGENTS.md`](../AGENTS.md) and the specialist guide linked for the task. Those
 guides remain authoritative when this overview is shorter.
 
-The browser editor is not available. Work happens in a checked-out copy of the
-repository on a topic branch, and a human reviews a pull request before it
-reaches `main`.
+The real browser editor is not available. A separate, review-pending
+[local-only editor proof](private-recipe-editor.md) has French forms and fictitious
+EN/FR/RU recipes, private history and a simulated button; it cannot publish.
+Real content work still happens in a checked-out topic branch, with human review
+before reaching `main`.
 
 The local [publication-foundation proof](../content/README.md#local-publication-foundation-proof)
-now covers future editing of both existing and new recipes, but is not a browser
-editor, draft/history store or real Publish button. Original recipes and the public
-catalog remain unchanged. Mom's future default editor language is French, with
-English/French/Russian content support; usability and private-store recovery still
-need their separately scoped proof.
+now covers future editing of both existing and new recipes. The separate local
+form proof builds on it without changing original recipes or the public catalog.
+Mom's editor language is French, with explicit English/French/Russian content
+selection. Automated recovery evidence is not Mom's actual unassisted usability
+session; that human acceptance remains unperformed.
 
 ## Say what should happen
 
