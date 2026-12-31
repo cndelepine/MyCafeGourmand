@@ -55,6 +55,9 @@ additional `security-events: write` permission needed to publish its analysis.
 Linux checks include the fixture family-test origin environment so release
 test fixtures cannot accidentally inherit the deployment profile. This does
 not configure a live Azure origin or provide credentials.
+The Linux checkout includes complete Git history because the publication-corpus
+proof verifies an exact reviewed checkpoint, its parent, and its complete tree.
+A shallow checkout cannot satisfy that evidence requirement.
 
 All third-party workflow steps use immutable commit SHAs with a nearby release
 comment. Dependabot proposes action updates, but a reviewer must verify that a
