@@ -128,6 +128,14 @@ SWA Free staging is not confidential hosting. Only content already approved for
 public disclosure may be staged. Noindex is crawler guidance, not access
 control.
 
+This section describes the **release staging profile**, not an inherent lack
+of authentication on SWA Free. The separate
+[invited-family test profile](azure-family-test.md) uses built-in sign-in and
+the invitation-only `family` role on a dedicated dev/test app. Its noindex,
+access rules, same-origin test navigation and NONPROMOTABLE artifacts must
+never enter this staging/production promotion flow. Its directly served Blob
+media is still public; only already-approved public media is permitted.
+
 Keep production canonical URLs and approved production media URLs in the
 candidate's site bytes. There is no contact endpoint to configure or rehearse.
 

@@ -1,7 +1,8 @@
 # Repository operations
 
-This document covers repository automation and GitHub settings. It does not
-provision Azure resources, deploy the site, or select an external service.
+This document covers repository automation, GitHub settings, and session
+coordination. It does not provision Azure resources, deploy the site, or select
+an external service.
 
 ## Versioned automation
 
@@ -10,6 +11,7 @@ provision Azure resources, deploy the site, or select an external service.
 | `.github/workflows/ci.yml` | Linux checks/static build and Windows launcher/build validation |
 | `.github/workflows/codeql.yml` | JavaScript and TypeScript security analysis |
 | `.github/workflows/copilot-setup-steps.yml` | Node and locked dependency setup for Copilot cloud agent |
+| `.github/workflows/family-test.yml` | Protected manual bootstrap/site uploads to the dedicated NONPROMOTABLE family dev/test app |
 | `.github/dependabot.yml` | Weekly npm and GitHub Actions update pull requests |
 | `scripts/check-forbidden-migration-inputs.mjs` | Reject tracked paths matching forbidden migration-input names, except the SQL fixture boundary |
 
@@ -20,6 +22,9 @@ Concurrency groups isolate pull request numbers and merge-group head SHAs so
 superseded runs cancel without crossing changes. Every job has a timeout, and
 workflows default to read-only repository permissions. CodeQL receives only the
 additional `security-events: write` permission needed to publish its analysis.
+Linux checks include the fixture family-test origin environment so release
+test fixtures cannot accidentally inherit the deployment profile. This does
+not configure a live Azure origin or provide credentials.
 
 All third-party workflow steps use immutable commit SHAs with a nearby release
 comment. Dependabot proposes action updates, but a reviewer must verify that a
@@ -88,7 +93,51 @@ Keep discovery/frontmatter/tool assumptions aligned with the official references
 - [Codex `AGENTS.md` discovery](https://developers.openai.com/codex/guides/agents-md/)
 - [Codex Agent Skills](https://developers.openai.com/codex/skills/)
 
+## Multi-session coordination
+
+Use one executing session per shared mutation scope; do not start competing
+uploads or deployments while that session is still working. Independent
+investigation and disjoint scopes may run in parallel. Handoffs should identify
+the repository/ref, relevant artifact identity, completed actions, the bounds
+of existing authorization, and the next unresolved gate. Keep private evidence
+private and report sanitized results and coded failures.
+
+When the harness supports completion notifications, wait for an actionable
+handoff rather than repeatedly issuing blocking status reads or unchanged
+waiting messages. Pause execution that depends on an owner decision or another
+session's result; continuation reminders are neither approval nor evidence that
+the dependency is ready. Refresh live status when the user asks for it.
+
+An idle session is not proof that its requested outcome is complete. Check the
+handoff against the requested boundary: local edits, a commit, an open pull
+request, an upload, and acceptance are different outcomes. Idleness does not
+authorize archival of a worktree holding private inputs or unfinished work.
+
+### Fork handoffs
+
+Before GitHub operations, verify the exact selected repository and the pull
+request's base/head repositories where applicable. Explicitly target that
+repository rather than relying on a client's fork/upstream default. Git
+synchronization transfers code, not branch protections, required checks,
+environments, variables, secrets, or authorization. Verify those separately in
+the destination repository; a fork-specific test exception does not apply to
+upstream or production.
+
 ## Administrator-owned launch gates
+
+The invited-family testing workflow separately requires a real `family-test`
+environment with independent required review and main-only deployment
+protection, except for the explicitly owner-approved solo dev/test policy
+in `AlexDelepine/MyCafeGourmand`. That fork's family environment has no
+required human reviewer; it still requires protected main, an exact main-only
+branch policy, manual owner dispatch and serialized NONPROMOTABLE deployment.
+Neither `staging` nor `production` credentials or review policies are changed.
+See [the family-test operator guide](azure-family-test.md) for administrator
+setup, secret binding and manual invitations. The workflow has no PR-triggered
+credential path, production promotion, DNS operation or automatic teardown.
+For the temporary owner-owned fork, follow the
+[explicit repository targeting and return-upstream plan](azure-family-test.md#temporary-owner-owned-fork-and-return-upstream).
+Forking does not transfer administrator protections, reviewers or secrets.
 
 The files in this repository do **not** configure GitHub repository rules or
 security settings. A repository administrator must configure and verify the
@@ -104,6 +153,12 @@ unresolved until an owner or administrator verifies the live setting.
 ### Protect `main`
 
 Create a branch ruleset (or equivalent branch protection) targeting `main`:
+
+For the temporary solo dev/test fork only, use the
+[family-test settings recipe](azure-family-test.md#temporary-owner-owned-fork-and-return-upstream):
+retain the PR requirement and mandatory CI, but omit required human approvals,
+stale-approval dismissal and last-push approval. The production/upstream
+requirements below remain unchanged.
 
 - require changes through a pull request;
 - require at least one approval and dismiss stale approvals after new commits;

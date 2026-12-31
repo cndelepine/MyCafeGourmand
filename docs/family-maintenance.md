@@ -125,6 +125,20 @@ Approved media files are not included in the repository, so local previews may
 show missing photos. This does not prevent reviewing recipe text and
 navigation, and does not require media credentials.
 
+## Test with invited family on Azure
+
+The separate [Azure family-test guide](azure-family-test.md) describes the
+owner-operated shared test site. Only the specifically invited account and
+sign-in provider receive the `family` role; simply signing in does not grant
+access. Do not paste invitation links, family identities, or session cookies
+into chat. The Azure test is not the live WordPress site, and its test-only
+artifact cannot be promoted to production. Recipe images on Blob storage
+remain publicly readable by URL.
+
+The latest owner decision is to **keep test resources running** for family
+feedback. Deleting resources, removing invitations, uploading media, or
+changing GitHub/Azure settings are separate authorized operator actions.
+
 ## Prepare an update for review
 
 The agent should:
@@ -151,6 +165,12 @@ A useful status separates evidence into four groups:
 | Repository | Pull-request checks plus a live administrator verification of branch protection, required checks, and security settings. Instructions or CI files do not prove those settings are enabled. |
 | External services | Owner-approved provider decisions and verified staging evidence for media, static legacy navigation pages, hosting, TLS, rollback, and artifact identity. Missing evidence is blocked or unverified. Contact is deferred and is not a launch gate. |
 | Production | Explicit approval and observed results for the exact production deployment, traffic, and DNS actions. Staging success is not production success. |
+
+Use the relevant runbook's artifact profile and gate order: readiness to upload,
+post-upload acceptance, and production cutover are separate. For an
+access-gated test site, a successful sign-in or page-load report is manual smoke
+evidence, not verification of anonymous/nonmember denial or completion of
+required retained-artifact acceptance checks.
 
 Production readiness requires approved media configuration, hosting, repository
 protections, and live staging acceptance. `npm run build:release` validates the
