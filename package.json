@@ -40,24 +40,27 @@
     "check": "npm run repository:safety && npm run lint && npm run typecheck && npm test && npm run recipes:check"
   },
   "dependencies": {
-    "fast-xml-parser": "5.10.1",
-    "next": "16.3.3",
-    "parse5": "7.3.0",
+    "fast-xml-parser": "5.12.1",
+    "next": "16.4.5",
+    "parse5": "8.1.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "4.1.12"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
-    "@types/react": "19.2.2",
-    "@types/react-dom": "19.2.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.3.3",
-    "sharp": "0.35.4",
+    "eslint-config-next": "16.4.5",
+    "sharp": "0.35.5",
     "tsx": "4.20.6",
     "typescript": "6.0.3"
   },
   "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    },
     "next": {
       "postcss": "8.5.25"
     }

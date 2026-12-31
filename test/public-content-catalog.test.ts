@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { ZodError } from "zod";
 import { loadRecipeCatalog } from "../src/content/catalog";
 import {
   discoverEditorialFiles,
@@ -580,7 +581,17 @@ test("public schemas fail predictably at content bounds and forbidden rich-text 
         }]
       }]
     }),
-    /Invalid input/
+    (error: unknown) => {
+      assert.ok(error instanceof ZodError);
+      assert.deepEqual(
+        error.issues.map(({ code, path }) => ({ code, path })),
+        [{
+          code: "invalid_union",
+          path: ["content", 0, "children", 0, "children", 0, "type"]
+        }]
+      );
+      return true;
+    }
   );
   assert.throws(
     () => editorialPageRecordSchema.parse({
@@ -596,7 +607,17 @@ test("public schemas fail predictably at content bounds and forbidden rich-text 
         }]
       }]
     }),
-    /Invalid input/
+    (error: unknown) => {
+      assert.ok(error instanceof ZodError);
+      assert.deepEqual(
+        error.issues.map(({ code, path }) => ({ code, path })),
+        [{
+          code: "invalid_union",
+          path: ["content", 0, "children", 0, "type"]
+        }]
+      );
+      return true;
+    }
   );
   assert.throws(
     () => editorialPageRecordSchema.parse({
