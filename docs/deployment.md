@@ -17,11 +17,10 @@ Contact is deferred entirely: no form provider, backend, replacement email
 link or contact-delivery acceptance is required. Privacy obligations for the
 actual hosting and media services remain.
 
-**Integration prerequisite:** the companion contact-deferral application change
-must land before this workflow is used. This hosting layer stops supplying a
-contact endpoint and no longer requires contact-success routes. The dependent
-application layer removes the remaining `release:validate` contact command and
-active contact UI. Do not deploy the intermediate hosting-only revision.
+Contact deferral is implemented in the application and release commands:
+historical contact routes render localized no-service notices, and no contact
+endpoint is supplied or required. Deployment still requires the separate
+approvals and acceptance checks below.
 
 Official [plans](https://learn.microsoft.com/en-us/azure/static-web-apps/plans)
 and [quotas](https://learn.microsoft.com/en-us/azure/static-web-apps/quotas),

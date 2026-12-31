@@ -101,10 +101,16 @@ authorization.
 For a quick local preview while editing:
 
 ```sh
+npm ci
 npm run dev
 ```
 
-For the same credential-free static artifact shape used by CI:
+Use the Node.js version in `.nvmrc`; installation instructions are in
+[`README.md`](../README.md). Stop the development server with **Ctrl+C** before
+starting the static preview because both use port 3000.
+
+For the same credential-free static artifact shape used by CI, with Python 3
+installed:
 
 ```sh
 npm run build:local
@@ -114,6 +120,10 @@ npm run preview
 Open `http://localhost:3000`. Both previews are local. `out/` from
 `build:local` or `build:ci` is intentionally nondeployable, even when it looks
 correct.
+
+Approved media files are not included in the repository, so local previews may
+show missing photos. This does not prevent reviewing recipe text and
+navigation, and does not require media credentials.
 
 ## Prepare an update for review
 
@@ -142,12 +152,14 @@ A useful status separates evidence into four groups:
 | External services | Owner-approved provider decisions and verified staging evidence for media, static legacy navigation pages, hosting, TLS, rollback, and artifact identity. Missing evidence is blocked or unverified. Contact is deferred and is not a launch gate. |
 | Production | Explicit approval and observed results for the exact production deployment, traffic, and DNS actions. Staging success is not production success. |
 
-Production release is currently blocked. `npm run build:release` intentionally
-fails until checked-in generation and output validation prove that every
-validated historical source has a static HTTP 200 page with an immediate meta
-refresh, canonical URL, and visible fallback link that works without
-JavaScript. These pages preserve navigation but are not HTTP 301 redirects. Do
-not pass invented environment values or add a bypass to make the command green.
+Production readiness requires approved media configuration, hosting, repository
+protections, and live staging acceptance. `npm run build:release` validates the
+release configuration and generated output, including a static HTTP 200 page
+for every validated historical source with an immediate meta refresh, canonical
+URL, and visible fallback link that works without JavaScript. These checks are
+implemented; passing them does not deploy the site or prove live acceptance.
+The pages preserve navigation but are not HTTP 301 redirects. Do not pass
+invented environment values or add a bypass to make the command green.
 
 Use [`release-operations.md`](release-operations.md) for release artifacts and
 media boundaries; [`deployment.md`](deployment.md) for hosting, legacy
