@@ -934,8 +934,9 @@ test("report, schema, formatting checks, and CLI help are deterministic and stri
   assert.doesNotThrow(() => assertRecipeSchemaCurrent(process.cwd()));
   const schema = JSON.parse(serializedSchema) as unknown;
   assert.ok(isRecord(schema));
-  assert.ok(Array.isArray(schema.anyOf));
-  const authoredBranch = schema.anyOf.find((branch) => {
+  assert.ok(Array.isArray(schema.oneOf));
+  assert.equal(schema.oneOf.length, 2);
+  const authoredBranch = schema.oneOf.find((branch) => {
     if (!isRecord(branch) || !isRecord(branch.properties)) {
       return false;
     }

@@ -29,6 +29,10 @@ not configure a live Azure origin or provide credentials.
 All third-party workflow steps use immutable commit SHAs with a nearby release
 comment. Dependabot proposes action updates, but a reviewer must verify that a
 new SHA belongs to the stated official release before merging it.
+CodeQL's `init` and `analyze` must use the same release; the Dependabot
+`codeql` group keeps those updates together. Verify action ancestry as well as
+repository ownership: the Azure action's `v0.0.1-preview` branch is older than
+the maintained `v1` pin and is not an upgrade.
 
 The Copilot setup workflow has the required single `copilot-setup-steps` job.
 It must exist on the default branch before Copilot cloud agent uses it. Its
@@ -205,6 +209,15 @@ settings are active.
 
 - Review Dependabot pull requests as ordinary code changes; do not auto-merge a
   major runtime, framework, build, or action update.
+- Keep Next.js and `eslint-config-next` aligned. The Next.js PostCSS override
+  retains the patched 8.5.25 release over its older exact dependency. The
+  `typescript-estree`-scoped minimatch override uses the patched 11.x API because
+  the advisories affect its upstream 10.x range; do not apply that major
+  override to ESLint's separate 3.x consumers. Recheck both overrides against
+  upstream ranges and `npm audit` during dependency updates.
+- After upgrading Zod, review and regenerate the derived IDE schema as described
+  in [`content/README.md`](../content/README.md). Assert structured validation
+  issue codes and paths rather than library-owned English error wording.
 - Keep `.nvmrc`, `package.json` engines, Node type major, Windows launcher
   check, CI, Copilot setup, and user documentation aligned.
 - Resolve CodeQL findings at their source. Suppression requires a documented,
