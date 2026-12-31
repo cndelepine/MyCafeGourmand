@@ -27,12 +27,45 @@ function git(args: readonly string[]) {
   return execFileSync("git", [...args], { maxBuffer: 16_777_216 });
 }
 
-export function proveRecipePublicationCorpus(checkpoint: string, privateCanary?: string) {
-  assertPublicationSchemasCurrent(process.cwd());
-  if (!/^[a-f0-9]{40}$/u.test(checkpoint)
-    || git(["rev-parse", `${checkpoint}^{commit}`]).toString("utf8").trim() !== checkpoint) {
-    throw new Error("Corpus proof requires an exact existing reviewed checkpoint commit.");
+export function assertRecipePublicationCheckpointHistory(
+  checkpoint: string,
+  repositoryRoot: string = process.cwd()
+) {
+  if (!/^[a-f0-9]{40}$/u.test(checkpoint)) {
+    throw new Error("Corpus proof requires an exact reviewed 40-character checkpoint commit.");
   }
+  for (const [revision, label] of [
+    [`${checkpoint}^{commit}`, "reviewed checkpoint"],
+    [`${checkpoint}^1^{commit}`, "reviewed checkpoint's parent"]
+  ] as const) {
+    const result = spawnSync("git", ["rev-parse", "--verify", "--quiet", revision], {
+      cwd: repositoryRoot, encoding: "utf8", maxBuffer: 1_048_576
+    });
+    if (result.error !== undefined) {
+      throw new Error("Unable to run Git to inspect reviewed corpus history.", { cause: result.error });
+    }
+    if (result.status === 1) {
+      throw new Error(
+        `The ${label} is unavailable in this checkout. ` +
+        "Fetch the exact reviewed commit and its parent from the approved repository " +
+        "(for a shallow clone: git fetch --unshallow), then rerun the corpus proof. " +
+        "Do not replace the reviewed checkpoint with HEAD or skip validation."
+      );
+    }
+    if (result.status !== 0) {
+      throw new Error(
+        `Git could not inspect reviewed corpus history: ${result.stderr.trim() || `exit ${result.status}, signal ${result.signal}`}.`
+      );
+    }
+    if (label === "reviewed checkpoint" && result.stdout.trim() !== checkpoint) {
+      throw new Error("Corpus proof requires an exact reviewed checkpoint commit, not a tag object.");
+    }
+  }
+}
+
+export function proveRecipePublicationCorpus(checkpoint: string, privateCanary?: string) {
+  assertRecipePublicationCheckpointHistory(checkpoint);
+  assertPublicationSchemasCurrent(process.cwd());
   const sources = loadRecipePublicationSources(process.cwd(), "content/recipes");
   const checkpointPaths = git(["ls-tree", "-r", "-z", "--name-only", checkpoint, "--", "content/recipes"])
     .toString("utf8").split("\0").filter(Boolean);
@@ -334,5 +367,10 @@ function main() {
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  main();
+  try {
+    main();
+  } catch (error: unknown) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  }
 }

@@ -43,6 +43,16 @@ npm run recipes:prove-publication -- \
   --check --build-ci
 ```
 
+The reviewed commit **and its parent** must exist in the local Git history.
+In a Codex/ChatGPT cloud checkout or other shallow clone, fetch the approved
+history before running checks: use `git fetch --unshallow`, or explicitly fetch
+the exact reviewed commit with its parent from the approved repository. The proof
+fails with an actionable diagnostic if either is missing; never replace the
+checkpoint with `HEAD`, skip the test, or invent an acceptance result.
+Copilot's cloud host overrides checkout depth, so setup YAML is not proof that
+the required history is available. See
+[repository operations](../docs/repository-operations.md#copilot-customization).
+
 The report must be new and outside the checkout. It contains aggregate results,
 per-file original digests, original identity/route evidence and consumer digests,
 not recipe wording or private drafts. This dry projection writes no original,
