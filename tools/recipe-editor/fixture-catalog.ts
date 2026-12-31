@@ -1,4 +1,3 @@
-import { lstatSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getCategoryCatalog } from "../../src/content/categories";
@@ -7,6 +6,7 @@ import {
   publicationDigest, publicationJson
 } from "../../src/content/recipe-publication";
 import { createSyntheticAuthored, createSyntheticOriginals, fixtureMediaFiles } from "./fixtures";
+import { readBoundedAsset } from "./private-path";
 
 export function fixtureCatalog() {
   const originals = createSyntheticOriginals();
@@ -25,12 +25,7 @@ export function fixtureCatalog() {
   const authored = createSyntheticAuthored();
   const mediaDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), "media");
   const mediaFacts = Object.entries(fixtureMediaFiles).map(([url, name]) => {
-    const filename = path.join(mediaDirectory, name);
-    const stats = lstatSync(filename);
-    if (stats.isSymbolicLink() || !stats.isFile() || stats.nlink !== 1 || stats.size > 4096) {
-      throw new Error("Synthetic retained media must be small regular files with exact bytes.");
-    }
-    const bytes = readFileSync(filename);
+    const bytes = readBoundedAsset(path.join(mediaDirectory, name), 4096);
     return { path: url, sha256: publicationDigest(bytes), bytes: bytes.byteLength };
   });
   const categories = getCategoryCatalog(originals).map((category) => ({

@@ -30,6 +30,9 @@ permissions `0700`, and have no symlinks in its path. Startup creates only that
 final directory and a `0600` SQLite database. It rejects unexpected files,
 world/group-readable state, hard links, an unsupported store version, changed
 fixture checkpoint, or inconsistent history instead of overwriting anything.
+Database creation is exclusive; startup rechecks the private files before using
+the database. Fixture images and styles are read through the same descriptor
+that was checked for regular-file type, link count and size.
 Unset public site/media/family deployment environment values first.
 
 The listener binds only **`127.0.0.1`**. Open **`http://127.0.0.1:4318`**, not

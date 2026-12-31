@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import fs from "node:fs";
 import {
-  chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
-  readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync
+  chmodSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
+  readdirSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync
 } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import test, { after, before } from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { preparePrivateDirectory, withPrivateRecoveryCopy } from "../tools/recipe-editor/private-path";
+import {
+  prepareDatabaseFile, preparePrivateDirectory, readBoundedAsset, withPrivateRecoveryCopy
+} from "../tools/recipe-editor/private-path";
 
 const repository = process.cwd();
 const root = realpathSync(mkdtempSync(path.join(os.tmpdir(), "private-editor-synthetic-")));
@@ -554,6 +558,96 @@ test("private directory refuses repository/public paths, symlinks, readable stat
   mkdirSync(unexpected, { mode: 0o700 });
   writeFileSync(path.join(unexpected, "private.txt"), "synthetic", { mode: 0o600 });
   assert.throws(() => preparePrivateDirectory(unexpected, repository), /unexpected/u);
+});
+
+test("bounded asset reads stay on the validated descriptor when its path is replaced", (t) => {
+  const directory = preparePrivateDirectory(path.join(root, randomUUID()), repository);
+  const asset = path.join(directory, "fixture.svg");
+  writeFileSync(asset, "opened");
+  const fstat = fs.fstatSync;
+  const mocked = t.mock.method(fs, "fstatSync", (descriptor: number) => {
+    const stats = fstat(descriptor);
+    renameSync(asset, path.join(directory, "previous.svg"));
+    writeFileSync(asset, "replacement");
+    return stats;
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.equal(readBoundedAsset(asset, 6).toString("utf8"), "opened");
+    assert.equal(readFileSync(asset, "utf8"), "replacement");
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test("bounded asset reads reject symlinks, shared files and growth after validation", (t) => {
+  const directory = preparePrivateDirectory(path.join(root, randomUUID()), repository);
+  const asset = path.join(directory, "fixture.svg");
+  const alias = path.join(directory, "alias.svg");
+  writeFileSync(asset, "asset");
+  symlinkSync(asset, alias);
+  assert.throws(() => readBoundedAsset(alias, 5));
+  rmSync(alias);
+  linkSync(asset, alias);
+  assert.throws(() => readBoundedAsset(asset, 5), /bounded regular/u);
+  rmSync(alias);
+  assert.throws(() => readBoundedAsset(asset, 4), /bounded regular/u);
+  const fstat = fs.fstatSync;
+  const mocked = t.mock.method(fs, "fstatSync", (descriptor: number) => {
+    const stats = fstat(descriptor);
+    fs.appendFileSync(asset, " grew");
+    return stats;
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => readBoundedAsset(asset, 5), /exceeds its size limit/u);
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test("exclusive database creation rechecks the file that appears concurrently", (t) => {
+  for (const kind of ["regular", "symlink"] as const) {
+    const directory = preparePrivateDirectory(path.join(root, randomUUID()), repository);
+    const filename = path.join(directory, "store.sqlite");
+    const outside = path.join(root, randomUUID());
+    writeFileSync(outside, "private synthetic bytes", { mode: 0o600 });
+    const open = fs.openSync;
+    let attemptedExclusiveCreate = false;
+    const mocked = t.mock.method(fs, "openSync", (entry: fs.PathLike, flags: string | number, mode?: fs.Mode) => {
+      if (entry === filename && typeof flags === "number" && (flags & fs.constants.O_EXCL) !== 0) {
+        attemptedExclusiveCreate = true;
+        if (kind === "regular") {
+          const competing = open(filename, "wx", 0o600);
+          try {
+            fs.writeFileSync(competing, "competing initializer");
+          } finally {
+            fs.closeSync(competing);
+          }
+        } else {
+          symlinkSync(outside, filename);
+        }
+      }
+      return open(entry, flags, mode);
+    });
+    syncBuiltinESMExports();
+    try {
+      if (kind === "regular") {
+        assert.equal(prepareDatabaseFile(directory), filename);
+        assert.equal(readFileSync(filename, "utf8"), "competing initializer");
+      } else {
+        assert.throws(() => prepareDatabaseFile(directory), /unexpected, shared/u);
+        assert.ok(lstatSync(filename).isSymbolicLink());
+        assert.equal(readFileSync(outside, "utf8"), "private synthetic bytes");
+      }
+      assert.ok(attemptedExclusiveCreate);
+    } finally {
+      mocked.mock.restore();
+      syncBuiltinESMExports();
+    }
+  }
 });
 
 test("unrecognized existing SQLite layout is rejected before mutating its bytes", () => {

@@ -53,8 +53,15 @@ export function assertPrivateFiles(directory: string) {
 export function prepareDatabaseFile(directory: string) {
   assertPrivateFiles(directory);
   const filename = path.join(directory, "store.sqlite");
-  if (!existsSync(filename)) {
-    const descriptor = openSync(filename, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | constants.O_NOFOLLOW, 0o600);
+  let descriptor: number | undefined;
+  try {
+    descriptor = openSync(filename, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | constants.O_NOFOLLOW, 0o600);
+  } catch (error) {
+    if (error === null || typeof error !== "object" || !("code" in error) || error.code !== "EEXIST") {
+      throw error;
+    }
+  }
+  if (descriptor !== undefined) {
     try {
       if ((fstatSync(descriptor).mode & 0o077) !== 0) {
         throw new Error("Cannot establish private database permissions.");
@@ -63,7 +70,30 @@ export function prepareDatabaseFile(directory: string) {
       closeSync(descriptor);
     }
   }
+  assertPrivateFiles(directory);
   return filename;
+}
+
+export function readBoundedAsset(filename: string, maximum: number) {
+  const descriptor = openSync(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    const stats = fstatSync(descriptor);
+    if (!stats.isFile() || stats.nlink !== 1 || stats.size > maximum) {
+      throw new Error("Only bounded regular local proof assets are allowed.");
+    }
+    const bytes = Buffer.alloc(maximum + 1);
+    let offset = 0;
+    while (offset < bytes.length) {
+      const count = readSync(descriptor, bytes, offset, bytes.length - offset, null);
+      if (count === 0) {
+        return bytes.subarray(0, offset);
+      }
+      offset += count;
+    }
+    throw new Error("Local proof asset exceeds its size limit.");
+  } finally {
+    closeSync(descriptor);
+  }
 }
 
 export function withPrivateRecoveryCopy<T>(

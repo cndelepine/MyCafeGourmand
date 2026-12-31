@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { lstatSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import path from "node:path";
 import { build } from "esbuild";
@@ -18,6 +17,7 @@ import {
   backupSchema, createRequestSchema, editorLimits, EditorError, restoreRequestSchema,
   saveRequestSchema, simulateRequestSchema, simulationNotice
 } from "./model";
+import { readBoundedAsset } from "./private-path";
 import { PrivateRecipeStore } from "./store";
 
 function escape(value: string) {
@@ -25,13 +25,6 @@ function escape(value: string) {
     .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 const scriptJson = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
-function boundedAsset(filename: string, maximum: number) {
-  const stats = lstatSync(filename);
-  if (stats.isSymbolicLink() || !stats.isFile() || stats.nlink !== 1 || stats.size > maximum) {
-    throw new Error("Only bounded regular local proof assets are allowed.");
-  }
-  return readFileSync(filename);
-}
 function body(request: IncomingMessage, maximum: number): Promise<unknown> {
   const length = request.headers["content-length"];
   if (length !== undefined && (!/^\d+$/u.test(length) || Number(length) > maximum)) {
@@ -128,16 +121,16 @@ export async function startEditor(options: { repository: string; directory: stri
     throw new Error("The in-memory private browser bundles were not produced.");
   }
   assets.set("/style.css", {
-    contents: boundedAsset(path.join(options.repository, "tools/recipe-editor/style.css"), 65_536),
+    contents: readBoundedAsset(path.join(options.repository, "tools/recipe-editor/style.css"), 65_536),
     type: "text/css; charset=utf-8"
   });
   assets.set("/site-style.css", {
-    contents: boundedAsset(path.join(options.repository, "src/app/globals.css"), 65_536),
+    contents: readBoundedAsset(path.join(options.repository, "src/app/globals.css"), 65_536),
     type: "text/css; charset=utf-8"
   });
   const mediaDigests: Array<{ path: string; sha256: string; bytes: number }> = [];
   for (const [url, filename] of Object.entries(fixtureMediaFiles)) {
-    const contents = boundedAsset(path.join(options.repository, "tools/recipe-editor/media", filename), 4096);
+    const contents = readBoundedAsset(path.join(options.repository, "tools/recipe-editor/media", filename), 4096);
     const expected = store.fixtures.mediaFacts.find((asset) => asset.path === url);
     if (expected?.sha256 !== publicationDigest(contents) || expected.bytes !== contents.byteLength) {
       store.close();
