@@ -1,7 +1,8 @@
 # Repository operations
 
-This document covers repository automation and GitHub settings. It does not
-provision Azure resources, deploy the site, or select an external service.
+This document covers repository automation, GitHub settings, and session
+coordination. It does not provision Azure resources, deploy the site, or select
+an external service.
 
 ## Versioned automation
 
@@ -91,6 +92,36 @@ Keep discovery/frontmatter/tool assumptions aligned with the official references
 - [Cloud-agent environment setup](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment)
 - [Codex `AGENTS.md` discovery](https://developers.openai.com/codex/guides/agents-md/)
 - [Codex Agent Skills](https://developers.openai.com/codex/skills/)
+
+## Multi-session coordination
+
+Use one executing session per shared mutation scope; do not start competing
+uploads or deployments while that session is still working. Independent
+investigation and disjoint scopes may run in parallel. Handoffs should identify
+the repository/ref, relevant artifact identity, completed actions, the bounds
+of existing authorization, and the next unresolved gate. Keep private evidence
+private and report sanitized results and coded failures.
+
+When the harness supports completion notifications, wait for an actionable
+handoff rather than repeatedly issuing blocking status reads or unchanged
+waiting messages. Pause execution that depends on an owner decision or another
+session's result; continuation reminders are neither approval nor evidence that
+the dependency is ready. Refresh live status when the user asks for it.
+
+An idle session is not proof that its requested outcome is complete. Check the
+handoff against the requested boundary: local edits, a commit, an open pull
+request, an upload, and acceptance are different outcomes. Idleness does not
+authorize archival of a worktree holding private inputs or unfinished work.
+
+### Fork handoffs
+
+Before GitHub operations, verify the exact selected repository and the pull
+request's base/head repositories where applicable. Explicitly target that
+repository rather than relying on a client's fork/upstream default. Git
+synchronization transfers code, not branch protections, required checks,
+environments, variables, secrets, or authorization. Verify those separately in
+the destination repository; a fork-specific test exception does not apply to
+upstream or production.
 
 ## Administrator-owned launch gates
 

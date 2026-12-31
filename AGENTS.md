@@ -39,6 +39,7 @@ explicitly requested.
 | Deployment, legacy URL navigation pages, or launch gates | [docs/deployment.md](docs/deployment.md) |
 | Invited-family Azure dev/test infrastructure and access | [docs/azure-family-test.md](docs/azure-family-test.md) |
 | GitHub Actions, Copilot customization, or repository settings | [docs/repository-operations.md](docs/repository-operations.md) |
+| Multi-session coordination or fork handoffs | [docs/repository-operations.md](docs/repository-operations.md) |
 
 Read the relevant guide before changing its implementation or running its
 operations. Skills and custom agents are optional helpers, not required review
