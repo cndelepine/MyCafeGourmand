@@ -2,8 +2,8 @@
 
 This document defines artifact, historical URL, and media verification
 boundaries for the existing Azure Static Web Apps static-export architecture.
-Azure resource state must be established from current operator evidence, not
-this document. Contact messaging is deferred entirely.
+Provisioning and live resource status require current owner-verified evidence;
+this document does not establish them. Contact messaging is deferred entirely.
 The owner-approved hosting design uses Azure Static Web Apps Free and generated
 HTTP 200 legacy HTML navigation pages, not an edge provider or historical
 HTTP 301 responses. Production remains blocked until the required content,
@@ -180,8 +180,21 @@ storage/CDN configuration must provide:
 - the approved immutable cache policy;
 - no overwrite of an existing object during a resumed upload.
 
+Invitation-protected test pages do not protect public Blob object URLs. CORS
+and noindex are not access control; do not infer public-media disclosure
+approval from a test-site invitation or successful sign-in.
+
 Do not infer success from an upload command or provider metadata. Skipped
 objects and retries must be reconciled with the repository verifier.
+
+An interrupted upload may already have created an object. Before skipping or
+retrying it, establish either confirmed absence at the exact object URL or a
+match of remote bytes, hash, size, MIME, and approved cache policy against the
+plan. Automatic retries must be bounded and limited to transient failures; any
+retry remains create-only. Do not infer absence from a generic 404 or a missing
+response header. If remote state cannot be established or differs from the
+plan, stop and retain private attempt evidence; never overwrite or delete an
+object to resume. Final combined verification is still required.
 
 ## Post-upload verification
 

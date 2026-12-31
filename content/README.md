@@ -347,12 +347,18 @@ groups/gaps, ungrouped records, and a field-usage classification:
 - `structured-data` affects Recipe JSON-LD or sitemap metadata;
 - `provenance-only` preserves origin or migration interpretation.
 
-Regenerate the checked-in IDE schema only after changing the persisted schema:
+Regenerate the checked-in IDE schema after changing the persisted schema or
+upgrading Zod's JSON Schema generator:
 
 ```sh
 npm run recipes -- schema --write
 npm run recipes:publication-schema
 ```
+
+Review the generated diff rather than weakening the stale-schema check.
+Generator upgrades can change union representation, timestamp constraints, and
+numeric bounds without changing any recipe record. Qualified timestamps use
+RFC 3339 seconds (`T12:00:00Z`, not `T12:00Z`).
 
 VS Code associates `content/schemas/recipe.schema.json` with all three recipe
 locale folders and provisional export folders. The exact publication-index path

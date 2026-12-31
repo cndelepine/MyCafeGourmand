@@ -14,7 +14,7 @@
       "maxItems": 1024,
       "type": "array",
       "items": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "object",
             "properties": {

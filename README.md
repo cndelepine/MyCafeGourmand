@@ -9,6 +9,19 @@ editorial pages, gallery, media relationships, SEO metadata, and navigation
 from known old content URLs. Root `AGENTS.md` is the canonical engineering and
 migration contract.
 
+## For family reviewers
+
+This repository contains the replacement site, not a live deployment. Running
+it on your computer or pushing a change to GitHub does not update
+`mycafegourmand.com`.
+
+- **Works locally:** English, French, and Russian recipes, categories, search,
+  ingredient scaling, print views, editorial pages, and gallery navigation.
+- **Not available:** a browser-based recipe editor or contact messaging.
+- **Photos:** approved media files are not included in the repository, so
+  photos may be missing in local previews. You can still review the recipe
+  text and navigation without media credentials.
+
 ## Requirements
 
 - Node.js 24.20.0 or newer (the exact CI version is in `.nvmrc`)
@@ -17,8 +30,10 @@ migration contract.
 
 ## Windows quick start
 
-These steps assume the project has already been downloaded or cloned. Node.js
-only needs to be installed once.
+Use the latest `main` branch from
+[`cndelepine/MyCafeGourmand`](https://github.com/cndelepine/MyCafeGourmand/tree/main).
+To download without Git, choose **Code > Download ZIP**, then extract the ZIP
+before continuing. Node.js only needs to be installed once.
 
 ### 1. Install Node.js
 
@@ -68,16 +83,23 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-The static preview path is:
+For a static preview, stop the development server with **Ctrl+C** first; both
+servers use port 3000. With Python 3 installed, run:
 
 ```sh
 npm run build:local
 npm run preview
 ```
 
+Open [http://localhost:3000](http://localhost:3000) again. Keep the preview
+terminal open and stop it with **Ctrl+C** when finished.
+
 `build:local` and `build:ci` create credential-free, nondeployable artifacts.
-Production release is blocked until checked-in generation and output validation
-prove complete static legacy-page coverage. See
+They include generated navigation pages for validated historical URLs, but
+local success does not establish production readiness. A release needs approved
+media configuration, hosting, repository protections, and live staging
+acceptance. `build:release` validates a release artifact; it does not deploy it.
+See
 [`docs/deployment.md`](docs/deployment.md) for the artifact contract and
 remaining launch gates, and
 [`docs/release-operations.md`](docs/release-operations.md) for media
