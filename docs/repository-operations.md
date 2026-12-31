@@ -55,6 +55,11 @@ additional `security-events: write` permission needed to publish its analysis.
 Linux checks include the fixture family-test origin environment so release
 test fixtures cannot accidentally inherit the deployment profile. This does
 not configure a live Azure origin or provide credentials.
+Every workflow job running `npm run check` fetches complete Git history: Linux CI,
+deployment preparation, and the family-test build job. The publication-corpus
+proof verifies an exact reviewed checkpoint, its parent, and its complete tree.
+A shallow checkout cannot satisfy that evidence requirement; credentials,
+manual dispatch, environment approvals, and upload boundaries are unchanged.
 
 All third-party workflow steps use immutable commit SHAs with a nearby release
 comment. Dependabot proposes action updates, but a reviewer must verify that a
@@ -115,6 +120,16 @@ reading and code/file search. It intentionally has no execution, edit, web, or
 delegation tools. Supply its diff (or readable before/after artifacts) and test
 results; do not expect it to obtain a Git diff through a shell or run validation.
 A profile describes a review role, not a sandbox or mandatory approval gate.
+
+The Copilot setup workflow installs dependencies; it does not run the full
+corpus check. Copilot's cloud host overrides `actions/checkout` fetch depth, so
+adding `fetch-depth: 0` there would not guarantee checkpoint availability.
+For Copilot, Codex/ChatGPT cloud, and other limited-history workspaces, verify
+the exact reviewed commit and its parent locally before running checks. If
+either is absent, fetch the approved history (`git fetch --unshallow` for a
+shallow clone, or fetch the reviewed commit and its parent explicitly). The
+corpus proof fails closed with this recovery guidance; do not skip it or
+substitute the current checkout as the reviewed checkpoint.
 
 Keep discovery/frontmatter/tool assumptions aligned with the official references:
 
