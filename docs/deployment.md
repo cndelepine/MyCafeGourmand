@@ -17,8 +17,10 @@ Contact is deferred entirely: no form provider, backend, replacement email
 link or contact-delivery acceptance is required. Privacy obligations for the
 actual hosting and media services remain.
 
-The contact-deferral application change is integrated: no contact endpoint is
-supplied or required. This does not waive the remaining release gates below.
+Contact deferral is implemented in the application and release commands:
+historical contact routes render localized no-service notices, and no contact
+endpoint is supplied or required. Deployment still requires the separate
+approvals and acceptance checks below.
 
 Official [plans](https://learn.microsoft.com/en-us/azure/static-web-apps/plans)
 and [quotas](https://learn.microsoft.com/en-us/azure/static-web-apps/quotas),
