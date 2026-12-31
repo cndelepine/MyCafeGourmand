@@ -31,6 +31,8 @@
     "media:verify-azure": "tsx scripts/verify-azure-recipe-media.ts",
     "recipes": "tsx scripts/manage-recipes.ts",
     "recipes:check": "tsx scripts/manage-recipes.ts check",
+    "recipes:prove-publication": "tsx scripts/prove-recipe-publication.ts",
+    "recipes:publication-schema": "tsx scripts/generate-recipe-publication-schemas.ts",
     "inventory:urls": "tsx scripts/inventory-urls.ts",
     "inventory:wordpress-source": "tsx scripts/inventory-wordpress-source.ts",
     "probe:wordpress-source": "tsx scripts/inventory-wordpress-source-evidence.ts",

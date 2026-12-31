@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "const": "recipe-publication-index"
+    },
+    "entries": {
+      "maxItems": 1024,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr",
+                  "ru"
+                ]
+              },
+              "slug": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 65536
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 65536
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "schemaVersion",
+                  "id",
+                  "path",
+                  "sha256"
+                ],
+                "additionalProperties": false
+              },
+              "state": {
+                "type": "string",
+                "const": "original"
+              }
+            },
+            "required": [
+              "id",
+              "locale",
+              "slug",
+              "origin",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr",
+                  "ru"
+                ]
+              },
+              "slug": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "origin": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "schemaVersion": {
+                        "type": "number",
+                        "const": 1
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 65536
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 65536
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "schemaVersion",
+                      "id",
+                      "path",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "state": {
+                "type": "string",
+                "const": "export"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "revisionId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              }
+            },
+            "required": [
+              "id",
+              "locale",
+              "slug",
+              "origin",
+              "state",
+              "path",
+              "sha256",
+              "revisionId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "$id": "https://mycafegourmand.com/schemas/recipe-publication-index.schema.json",
+  "description": "Provisional explicit public selection. Exact origin/export bytes, complete catalog, monotonic prior selection, revisions and externally authorized acceptance require the trusted resolver."
+}

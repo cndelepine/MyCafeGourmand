@@ -51,7 +51,7 @@ function sourceCategory(
     slug,
     `Editorial category slug for recipe "${record.id}"`
   );
-  if (record.schemaVersion === 2) {
+  if (record.source.system === "authored") {
     if (taxonomy.sourceId !== null || taxonomy.sourceTaxonomyId !== null) {
       throw new Error(
         `Authored category for recipe "${record.id}" cannot contain WordPress source IDs.`

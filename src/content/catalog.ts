@@ -1,7 +1,6 @@
 import {
   closeSync,
   constants,
-  existsSync,
   fstatSync,
   lstatSync,
   openSync,
@@ -11,6 +10,7 @@ import {
   type BigIntStats
 } from "node:fs";
 import path from "node:path";
+import { z } from "zod";
 import {
   pathMatchesFileDescriptor,
   sameFileSystemIdentity,
@@ -22,6 +22,9 @@ import { compareCodeUnits } from "./sort";
 import {
   recipeContentLimits,
   normalizeRecipeDocument,
+  authoredRecipeDocumentV2Schema,
+  importedRecipeDocumentV2Schema,
+  wordpressRecipeRecordV1Schema,
   persistedRecipeDocumentSchema,
   localeValues,
   type Locale,
@@ -207,7 +210,7 @@ function discoverRecipeTree(
 ): DiscoveredRecipeTree {
   const root = path.resolve(recipesRoot);
 
-  if (!existsSync(root)) {
+  if (lstatSync(root, { throwIfNoEntry: false }) === undefined) {
     return {
       rootPath: root,
       root: null,
@@ -365,7 +368,18 @@ export function parsePersistedRecipeDocument(
   input: unknown,
   sourcePath?: string
 ): PersistedRecipeDocument {
-  const result = persistedRecipeDocumentSchema.safeParse(input);
+  const identity = z.looseObject({
+    schemaVersion: z.unknown(),
+    source: z.looseObject({ system: z.unknown() }).optional()
+  }).safeParse(input);
+  const schema = identity.success && identity.data.schemaVersion === 1
+    ? wordpressRecipeRecordV1Schema
+    : identity.success && identity.data.schemaVersion === 2 && identity.data.source?.system === "authored"
+      ? authoredRecipeDocumentV2Schema
+      : identity.success && identity.data.schemaVersion === 2 && identity.data.source?.system === "imported"
+        ? importedRecipeDocumentV2Schema
+        : persistedRecipeDocumentSchema;
+  const result = schema.safeParse(input);
 
   if (!result.success) {
     const context = sourcePath ? ` in "${sourcePath}"` : "";
@@ -381,8 +395,9 @@ export function parseRecipeRecord(input: unknown, sourcePath?: string): RecipeRe
   return normalizeRecipeDocument(parsePersistedRecipeDocument(input, sourcePath));
 }
 
-function readRecipeRecord(source: DiscoveredRecipeSourceFile) {
+function readRecipeDocument(source: DiscoveredRecipeSourceFile) {
   let contents: string;
+  let exactBytes: Buffer;
 
   try {
     const descriptor = openSync(
@@ -417,6 +432,7 @@ function readRecipeRecord(source: DiscoveredRecipeSourceFile) {
         );
       }
       const bytes = readFileSync(descriptor);
+      exactBytes = bytes;
       if (bytes.byteLength > recipeContentLimits.maxFileBytes) {
         throw new Error(
           `file exceeds the maximum size of ${recipeContentLimits.maxFileBytes} bytes`
@@ -455,7 +471,8 @@ function readRecipeRecord(source: DiscoveredRecipeSourceFile) {
     });
   }
 
-  const record = parseRecipeRecord(input, source.path);
+  const document = parsePersistedRecipeDocument(input, source.path);
+  const record = normalizeRecipeDocument(document);
   if (record.locale !== source.locale) {
     throw new Error(
       `Locale-folder mismatch in "${source.path}": record locale "${record.locale}" ` +
@@ -477,7 +494,7 @@ function readRecipeRecord(source: DiscoveredRecipeSourceFile) {
     );
   }
 
-  return record;
+  return { document, bytes: exactBytes };
 }
 
 function routeKey(value: string, label: string) {
@@ -683,10 +700,18 @@ export function validateNormalizedRecipeCatalog(
 export function loadRecipeCatalogWithSources(
   recipesRoot: string = defaultRecipesRoot
 ): LoadedRecipeCatalog {
+  const loaded = loadRecipeDocumentTree(recipesRoot);
+  if (loaded.documents.some((document) => document.source.system === "imported")) {
+    throw new Error("Imported exports require the explicit publication resolver, not the original recipe tree.");
+  }
+  return { files: loaded.files, records: loaded.records };
+}
+
+export function loadRecipeDocumentTree(recipesRoot: string) {
   const snapshot = discoverRecipeTree(recipesRoot);
-  let records: RecipeRecord[];
+  let sources: ReturnType<typeof readRecipeDocument>[];
   try {
-    records = snapshot.files.map(readRecipeRecord);
+    sources = snapshot.files.map(readRecipeDocument);
   } catch (loadError) {
     try {
       assertRecipeTreeUnchanged(snapshot);
@@ -707,7 +732,12 @@ export function loadRecipeCatalogWithSources(
   const files = publicSourceFiles(snapshot);
   return {
     files,
-    records: validateNormalizedRecipeCatalog(records, { sourceFiles: files })
+    documents: sources.map((source) => source.document),
+    bytes: sources.map((source) => source.bytes),
+    records: validateNormalizedRecipeCatalog(
+      sources.map((source) => normalizeRecipeDocument(source.document)),
+      { sourceFiles: files }
+    )
   };
 }
 

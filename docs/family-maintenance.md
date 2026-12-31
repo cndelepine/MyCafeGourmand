@@ -9,6 +9,13 @@ The browser editor is not available. Work happens in a checked-out copy of the
 repository on a topic branch, and a human reviews a pull request before it
 reaches `main`.
 
+The local [publication-foundation proof](../content/README.md#local-publication-foundation-proof)
+now covers future editing of both existing and new recipes, but is not a browser
+editor, draft/history store or real Publish button. Original recipes and the public
+catalog remain unchanged. Mom's future default editor language is French, with
+English/French/Russian content support; usability and private-store recovery still
+need their separately scoped proof.
+
 ## Say what should happen
 
 These requests have deliberately different boundaries:

@@ -934,14 +934,17 @@ test("report, schema, formatting checks, and CLI help are deterministic and stri
   assert.doesNotThrow(() => assertRecipeSchemaCurrent(process.cwd()));
   const schema = JSON.parse(serializedSchema) as unknown;
   assert.ok(isRecord(schema));
-  assert.ok(Array.isArray(schema.oneOf));
-  assert.equal(schema.oneOf.length, 2);
-  const authoredBranch = schema.oneOf.find((branch) => {
+  assert.ok(Array.isArray(schema.anyOf));
+  assert.equal(schema.anyOf.length, 3);
+  const authoredBranch = schema.anyOf.find((branch) => {
     if (!isRecord(branch) || !isRecord(branch.properties)) {
       return false;
     }
     const version = branch.properties.schemaVersion;
-    return isRecord(version) && version.const === 2;
+    const source = branch.properties.source;
+    return isRecord(version) && version.const === 2
+      && isRecord(source) && isRecord(source.properties)
+      && isRecord(source.properties.system) && source.properties.system.const === "authored";
   });
   assert.ok(isRecord(authoredBranch));
   assert.ok(isRecord(authoredBranch.properties));
@@ -963,6 +966,9 @@ test("report, schema, formatting checks, and CLI help are deterministic and stri
       "authored-timestamp-order",
       "catalog-record-and-file-closure",
       "wordpress-source-identity-and-route",
+      "imported-origin-and-publication-closure",
+      "reviewed-base-editing-pairs-and-dates",
+      "stable-display-index-uniqueness",
       "normalized-display-text"
     ]
   );

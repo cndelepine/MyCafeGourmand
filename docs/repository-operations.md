@@ -4,6 +4,36 @@ This document covers repository automation, GitHub settings, and session
 coordination. It does not provision Azure resources, deploy the site, or select
 an external service.
 
+## Provisional content-publication policy
+
+The local M1 foundation in `src/content/recipe-publication-policy.ts` models the
+[reviewed independent-validator contract](recipe-editor-contracts.md#d6-concrete-candidate-independent-enforcement-design).
+It is not an Actions workflow or installed App. An exhaustive bounded whole-tree
+comparison permits only the one selected canonical EN/FR/RU export and the exact
+publication index, with regular-file modes and exact noncontent checkpoint bytes.
+Originals, code, schemas, inventory, manifests, workflows, lockfiles and documents
+are outside that content lane. The mandatory trusted callback validates the full
+prospective catalog and media closure, not a changed-file subset.
+
+Checkpoint admission and immutable publication receipts are separate externally
+authenticated inputs, never browser/candidate flags. Code admission requires exact
+owner and independent eligible human review bindings; the distinct validator-App
+issuer cannot be the writer or Actions App. Head/base/tree/checkpoint, original and
+prior-index digests, selected revision/public base/export and catalog/media facts
+are bound and refreshed through explicit CAS. Unrelated queued edits regenerate a
+sorted index without losing the selected revision; same-recipe conflicts fail
+explicitly. Pure save/restore/fence helpers are **not a durable queue or private
+store**, and workflow concurrency is not substituted for either.
+
+Local tests use explicitly synthetic authority/issuer facts. The full-corpus proof
+exercises the real catalog callback against a complete reviewed Git checkpoint tree.
+It does not establish real required-check head/merge association, an App installation,
+independent reviewer access, standing Mom authority or configured GitHub enforcement.
+Those require the separately authorized scratch experiment and later service/policy
+approval. The current owner-only family workflow and all production/upstream gates
+are unchanged; routine Mom publication is the product goal, not a claim about today's
+settings. No settings, credentials or external service are changed by this code.
+
 ## Versioned automation
 
 | File | Responsibility |
@@ -25,6 +55,11 @@ additional `security-events: write` permission needed to publish its analysis.
 Linux checks include the fixture family-test origin environment so release
 test fixtures cannot accidentally inherit the deployment profile. This does
 not configure a live Azure origin or provide credentials.
+Every workflow job running `npm run check` fetches complete Git history: Linux CI,
+deployment preparation, and the family-test build job. The publication-corpus
+proof verifies an exact reviewed checkpoint, its parent, and its complete tree.
+A shallow checkout cannot satisfy that evidence requirement; credentials,
+manual dispatch, environment approvals, and upload boundaries are unchanged.
 
 All third-party workflow steps use immutable commit SHAs with a nearby release
 comment. Dependabot proposes action updates, but a reviewer must verify that a
@@ -85,6 +120,16 @@ reading and code/file search. It intentionally has no execution, edit, web, or
 delegation tools. Supply its diff (or readable before/after artifacts) and test
 results; do not expect it to obtain a Git diff through a shell or run validation.
 A profile describes a review role, not a sandbox or mandatory approval gate.
+
+The Copilot setup workflow installs dependencies; it does not run the full
+corpus check. Copilot's cloud host overrides `actions/checkout` fetch depth, so
+adding `fetch-depth: 0` there would not guarantee checkpoint availability.
+For Copilot, Codex/ChatGPT cloud, and other limited-history workspaces, verify
+the exact reviewed commit and its parent locally before running checks. If
+either is absent, fetch the approved history (`git fetch --unshallow` for a
+shallow clone, or fetch the reviewed commit and its parent explicitly). The
+corpus proof fails closed with this recovery guidance; do not skip it or
+substitute the current checkout as the reviewed checkpoint.
 
 Keep discovery/frontmatter/tool assumptions aligned with the official references:
 

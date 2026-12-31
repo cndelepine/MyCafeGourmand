@@ -141,6 +141,29 @@ compatibility.
 
 ## Media upload boundary
 
+### Provisional publication partitions
+
+`src/content/recipe-media-partitions.ts` implements reusable strict record,
+master/current/justified-retention and output-seen closures for the local editor
+foundation. Immutable authenticated original master manifests remain unchanged.
+Current delivery is the exact effective reference subset; retained-only originals
+or revisions need specific independently trusted evidence and are never rendered
+merely to satisfy output coverage. Private revision/upload data is not public
+artifact metadata.
+
+The existing release output scanner accepts an explicit `mediaPartitions` input
+derived by trusted code and forbids overriding it with a master manifest. It
+requires exactly current keys, rejects retained-only or unapproved keys, and does
+not relax its ordinary original-only behavior. The local full-corpus proof also
+checks nondeployable output against the exact current partition after `build:ci`.
+
+Reference-preserving text edits need no destructive-media authorization. The
+provisional recipe resolver blocks photo removal/replacement while portable
+history restoration and live retained-byte recovery are unverified. Exact local
+partition simulations are not remote retention/recovery evidence and do not
+authorize uploads, object deletion or provider settings. Authored media ingest
+and operational retention/recovery remain separately approved future work.
+
 The authenticated media-plan commands in
 [`migration-operations.md`](migration-operations.md) create private exact
 object trees. They do not contact Azure and accept no Azure credentials,

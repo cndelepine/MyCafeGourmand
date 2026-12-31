@@ -33,13 +33,13 @@ export const recipeFieldClassifications: readonly RecipeFieldClassification[] =
     { path: "redirectFrom[]", versions: [1, 2], uses: ["published"] },
     { path: "title", versions: [1, 2], uses: ["published", "structured-data"] },
     { path: "description", versions: [1, 2], uses: ["published", "structured-data"] },
-    { path: "editorial.*", versions: [1], uses: ["provenance-only"] },
-    { path: "taxonomies[].name", versions: [1], uses: ["published", "structured-data"] },
-    { path: "taxonomies[].slug", versions: [1], uses: ["published"] },
+    { path: "editorial.*", versions: [1, 2], uses: ["provenance-only"] },
+    { path: "taxonomies[].name", versions: [1, 2], uses: ["published", "structured-data"] },
+    { path: "taxonomies[].slug/taxonomy", versions: [1, 2], uses: ["published"] },
     {
       path: "taxonomies[].scope/sourceId/sourceTaxonomyId",
-      versions: [1],
-      uses: ["provenance-only"]
+      versions: [1, 2],
+      uses: ["published", "provenance-only"]
     },
     { path: "categories[].name", versions: [2], uses: ["published", "structured-data"] },
     { path: "categories[].slug", versions: [2], uses: ["published"] },
@@ -52,7 +52,7 @@ export const recipeFieldClassifications: readonly RecipeFieldClassification[] =
     },
     {
       path: "recipe.nutrition",
-      versions: [1],
+      versions: [1, 2],
       uses: ["structured-data"]
     },
     {
@@ -71,12 +71,14 @@ export const recipeFieldClassifications: readonly RecipeFieldClassification[] =
       uses: ["published", "structured-data"]
     },
     {
-      path: "recipe.*.sourceIndex/sourceId",
-      versions: [1],
-      uses: ["provenance-only"]
+      path: "recipe.*.sourceIndex/displayIndex",
+      versions: [1, 2],
+      uses: ["published", "provenance-only"]
     },
-    { path: "recipe.*.mediaId/heroMediaId", versions: [1], uses: ["published", "structured-data"] },
-    { path: "media[].path/alt/width/height", versions: [1], uses: ["published", "structured-data"] },
-    { path: "media[].id/sourceId", versions: [1], uses: ["provenance-only"] },
+    { path: "recipe.*.mediaId/heroMediaId", versions: [1, 2], uses: ["published", "structured-data"] },
+    { path: "media[].path/alt/width/height", versions: [1, 2], uses: ["published", "structured-data"] },
+    { path: "media[].id/sourceId", versions: [1, 2], uses: ["provenance-only"] },
+    { path: "origin.*", versions: [2], uses: ["provenance-only"] },
+    { path: "recipe.servingsAdvanced/servingsAdvancedEnabled", versions: [1, 2], uses: ["provenance-only"] },
     { path: "seo.*", versions: [1, 2], uses: ["published"] }
   ]);

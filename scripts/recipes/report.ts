@@ -4,6 +4,7 @@ import {
   loadRecipeCatalogWithSources
 } from "../../src/content/catalog";
 import { recipeFieldClassifications } from "../../src/content/recipe-field-usage";
+import { recipeEditorFieldContract } from "../../src/content/recipe-editor-fields";
 import { getCanonicalRecipePath } from "../../src/content/recipe-path";
 import { localeValues, type Locale } from "../../src/content/schema";
 import { compareCodeUnits } from "../../src/content/sort";
@@ -19,7 +20,7 @@ export function createRecipeReport(
   const loaded = loadRecipeCatalogWithSources(recipesRoot);
   const byLocale = emptyLocaleCounts();
   const byVersion = { "1": 0, "2": 0 };
-  const byProvenance = { wordpress: 0, authored: 0 };
+  const byProvenance = { wordpress: 0, authored: 0, imported: 0 };
   const groups = new Map<string, typeof loaded.records>();
   const ungrouped: Array<{
     id: string;
@@ -91,6 +92,7 @@ export function createRecipeReport(
       ungroupedRecipes: ungrouped.length
     },
     fieldUsage: recipeFieldClassifications,
+    editorFieldContract: recipeEditorFieldContract,
     translations: {
       groups: translationGroups,
       ungrouped

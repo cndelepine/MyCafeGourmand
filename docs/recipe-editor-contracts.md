@@ -16,22 +16,23 @@ editing**: edits will publish complete separate exports.
 | Decision | Local contract result |
 | --- | --- |
 | D1: storage/identity | Separate closed export tree, explicit index, digest-bound originals, exactly one effective recipe, monotonic activation. |
-| D2: expanded v2 | Recommended strict imported/new branches, exhaustive field preservation below. Compatibility is specified, not proved. |
+| D2: expanded v2 | Provisional strict imported/new branches implemented; existing authored semantics and complete original-corpus no-op consumer equivalence are exercised by local executable proof. No activation. |
 | D3: raw/parsed pairs | Reviewed-base-relative validation; unchanged pairs lossless, changed pairs coherent or explicitly unparsed. |
 | D4: revisions/authority | Private revision CAS; protected-main export authority; verified-live authority separate; restore creates a new revision. |
 | D5: media | Exact current delivery, justified retained evidence, private uploads; reference-preserving first pilot. |
 | D6: enforcement | Concrete external required-App-check/checkpoint-admission design is supported by documented GitHub primitives and owner-ratified for local proof only. Real standing authority and operational controls are neither granted nor configured/capability-tested. |
 
-**M1 is paused for coordinator contract assessment**, not because the future
-guard, App installation, or reviewer access is absent today. On October 4,
+**M1 local implementation has been released by the coordinator**, not blocked
+by absent future App installation or reviewer access. On October 4,
 2026 the owner selected the independent-validator design for the local proof:
 the external, candidate-independent required check and independently reviewed
 application-checkpoint admission described below. No further owner choice on
 that local architecture is pending. If contract assessment finds a material
 enforcement gap, return to M0; do not substitute a
 service-only allowlist, blanket bypass, external content bundle, or Alex's
-per-recipe approval. No expanded schema, converter, resolver, or UI is
-implemented by this document.
+per-recipe approval. The provisional expanded schema, converter, explicit resolver,
+editing helpers, media partitions and offline policy are implemented separately
+from this contract. No UI or runtime activation is implemented.
 
 The later capability experiment is separate: it needs authorization for a
 scratch repository and its settings before M3. Documented design feasibility
@@ -296,6 +297,12 @@ is verified by the trusted guard, not trusted from a browser flag.
 | Servings raw/value or range/unit/scalable | Exact existing union, no coercion. | Coherent parsed union, or numeric-free `scalable: false` with new raw wording. |
 | Every duration raw/minutes, including custom | Exact pair/null. | Proven parser/serializer correspondence, or new raw with `minutes: null`; never old minutes behind new text. |
 | Nutrition amount raw/value and serving unit | Exact optional/null/raw/value. | Proven correspondence or omit numeric `value` for explicitly unparsed text. `null`, zero and absent remain distinct; never use zero as unknown. |
+
+The ordinary M1 publication lane additionally locks the complete existing hidden
+nutrition container, including presence, null, amounts and serving unit, against
+the accepted imported or authored base. D3 coherence helpers alone do not grant
+advanced editing authority; later nutrition controls require separately reviewed
+authority/proof. Legitimate title or ingredient edits retain nutrition verbatim.
 
 Turning scalability off while retaining a stale numeric value is **not**
 unparsed. Structured edits to name/unit/plural/notes must also update ingredient
@@ -564,9 +571,9 @@ The design relocates conditional code-review enforcement into the required
 trusted check/checkpoint admission, **not** into the publishing writer.
 
 The owner ratified independent checkpoint admission as the local proof's
-enforcement design. The coordinator's assessment of this exact contract remains
-the next gate before dependent M1 work; no repeat owner architecture choice is
-required. This ratification does not grant real standing authority or operate an
+enforcement design. The coordinator released local M1 work against this exact contract; no repeat
+owner architecture choice is required. Independent assessment of the M1 code and
+evidence remains a gate before the private editor layer. This ratification does not grant real standing authority or operate an
 external admission store. A later proposal to require GitHub's native review
 gate directly instead would reopen the design decision: the zero-general-
 approval/CODEOWNERS combination remains unproven here and would need explicit
@@ -643,12 +650,44 @@ Existing owner-only dispatch restrictions remain until an explicitly reviewed
 content-lane policy adds Mom authority. No production credentials, staging
 approval bypass, production promotion, resource teardown or DNS action.
 
-## M1 proof requirements, not executed acceptance
+## M1 local proof and remaining acceptance boundary
 
-After the coordinator assesses this contract and releases M1, implement the
-expanded schema/converter/resolver in a separate layer using sanitized fixtures.
-Dry-project the entire refreshed original corpus in memory or private scratch
-outputs; do not activate real exports or rewrite originals.
+The separate M1 implementation provides expanded v2 schemas, complete converter,
+closed tree loading, explicit selection/original-inventory schemas, original-derived
+route/translation identity enforcement, stable-index reviewed-base editing
+validation, public-date acceptance helpers, media partitions and offline policy/CAS.
+`npm run recipes:prove-publication` projects the refreshed original corpus in
+memory; it does not activate real exports or rewrite originals. Its new private
+machine report binds an explicit reviewed commit, every exact original byte digest,
+the complete inventory, consumer projections and actual invoked validation results.
+Use [the command and boundaries](../content/README.md#local-publication-foundation-proof).
+
+Imported equipment source IDs stay in original evidence and do not enter new
+equipment. Taxonomy source IDs are conservatively retained locked in the complete
+export, including noncategory provenance-only IDs; no mutable WordPress provenance
+is fabricated. This retention is not a change in edit authority. Existing authored
+v2 fields retain optional absence/null semantics; optional display indexes,
+nutrition and advanced servings support lossless future form adapters. Authored
+media remains unavailable.
+
+The real shared consumers compare exact normal markup, print article,
+storage/optional presence, taxonomy order, indexes, scaling, structured data,
+metadata, category/search/route/legacy/sitemap projections. No-op index sorting
+does not reorder the effective catalog: resolution preserves locale/filename
+ordering. Tests seed corruption rather than trusting a self-consistent generated
+manifest. The full original corpus also runs through the offline policy's actual
+resolver/media callback for one selected export in each locale. Whole checkpoint
+bytes/modes are enumerated; App/reviewer/receipt/head/tree facts are deliberately
+synthetic offline test authority, **not real GitHub checks, independent approval,
+admitted M1 code, or created/merged candidates**.
+
+Media partition code supports exact externally supplied retention/recovery
+authorization for sanitized simulations. The provisional resolver itself stays
+reference-preserving until live retained-byte recovery and portable history restore
+are demonstrated under separate approval. The existing original-only release
+scanner remains strict, with an explicit exact current-partition mode for future
+integration. Private audit/revision evidence is not emitted into partitions or
+public build inputs.
 
 Every original is accounted for exactly once, and all exact-byte original
 digests remain unchanged. Compare meaningful normal/print DOM text/order and
@@ -671,7 +710,11 @@ A unique **sanitized** private draft canary must be absent from public exports,
 Git refs, `out/`, `.deployment/`, search, sitemap, Flight and public logs.
 Never put real private drafts in public branches as a privacy test.
 M1 requires focused checks, pinned Node `.nvmrc`, `npm run check` and
-`npm run build:ci`; this docs-only M0 does not claim those executions.
+`npm run build:ci`; the generated report records the actual executions. The
+docs-only M0 commit did not execute them. A unique runtime-only sanitized incomplete
+draft remains private while the optional checks/build run; the canary scanner also
+has a seeded-leak negative test. No fixed canary or real unpublished source is stored
+in Git.
 
 M2 remains a separately authorized private/local sanitized editor proof with
 chosen Mom UI language, shared-renderer private preview, history/view/restore,

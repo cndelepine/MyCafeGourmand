@@ -20,6 +20,10 @@ import {
 } from "../src/content/media-manifest";
 import type { RecipeRecord } from "../src/content/schema";
 import {
+  validateRecipeMediaOutputClosure,
+  type RecipeMediaPartitions
+} from "../src/content/recipe-media-partitions";
+import {
   requireRecipeMediaBaseUrl,
   resolveManagedMediaUrl,
   resolveRecipeMediaUrl
@@ -51,6 +55,7 @@ export type ReleaseMediaOutputValidationOptions = {
   readonly editorialGalleryMediaManifest?: EditorialGalleryMediaManifest;
   readonly mediaBaseUrl?: string;
   readonly mediaManifest?: RecipeMediaManifest;
+  readonly mediaPartitions?: RecipeMediaPartitions;
   readonly outputDirectory?: string;
 };
 
@@ -463,8 +468,15 @@ export function validateReleaseMediaOutput(
   options: ReleaseMediaOutputValidationOptions = {}
 ): ReleaseMediaOutputValidationResult {
   const base = requireRecipeMediaBaseUrl(options.mediaBaseUrl);
-  const manifest = options.mediaManifest ?? loadRecipeMediaManifest();
-  const editorialGalleryManifest = options.editorialGalleryMediaManifest
+  if (options.mediaPartitions !== undefined
+    && (options.mediaManifest !== undefined
+      || options.editorialGalleryMediaManifest !== undefined)) {
+    fail();
+  }
+  const manifest = options.mediaPartitions?.currentDelivery
+    ?? options.mediaManifest ?? loadRecipeMediaManifest();
+  const editorialGalleryManifest = options.mediaPartitions?.editorialGalleryDelivery
+    ?? options.editorialGalleryMediaManifest
     ?? (options.mediaManifest === undefined
       ? loadEditorialGalleryMediaManifest()
       : createEditorialGalleryMediaManifest([]));
@@ -484,6 +496,13 @@ export function validateReleaseMediaOutput(
     !== manifest.entries.length + editorialGalleryManifest.entries.length
   ) {
     fail();
+  }
+  if (options.mediaPartitions !== undefined) {
+    try {
+      validateRecipeMediaOutputClosure(options.mediaPartitions, seenKeys);
+    } catch {
+      fail();
+    }
   }
   return {
     documents: files.length,
