@@ -15,7 +15,7 @@ export const editorLimits = Object.freeze({
   historyDefault: 25,
   historyMax: 100
 });
-export const foundationCheckpoint = "c230414118f0d004bfd3e408f1d1d0852018f0b8";
+export const foundationCheckpoint = "386c61863efa8dac3c5735bc46bbc6deaaca735d";
 export const simulationNotice = "Simulation uniquement — rien n'est publié";
 
 const text = z.string().max(recipeContentLimits.maxStringLength);

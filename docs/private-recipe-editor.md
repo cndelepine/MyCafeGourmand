@@ -4,7 +4,7 @@ This is an **exploratory local harness**, not a deployed editor, production CMS
 choice, authenticated service, or publisher. The owner authorized the local-only
 prototype on October 11, 2026 with **French-default forms** and explicitly
 simulated publication. It depends on the accepted M1 checkpoint
-`c230414118f0d004bfd3e408f1d1d0852018f0b8`. M2 code remains a separate review
+`386c61863efa8dac3c5735bc46bbc6deaaca735d`. M2 code remains a separate review
 layer. The clean-copy stack is authorized for commits and review publication to
 `cndelepine/MyCafeGourmand`; that does not authorize live recipe publishing,
 settings, services or deployment.
