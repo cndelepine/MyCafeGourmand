@@ -46,13 +46,13 @@
     "fast-xml-parser": "5.12.1",
     "next": "16.4.5",
     "parse5": "8.1.1",
-    "react": "19.2.8",
+    "react": "19.3.1",
     "react-dom": "19.2.8",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
-    "@types/react": "19.2.18",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.2.5",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.5",
