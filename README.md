@@ -196,3 +196,15 @@ proves lossless round-tripping for nested records, optional values, and explicit
 offer a form, backend, provider integration, or email-link substitute. Historical
 contact routes may remain only to explain in each locale that the service is
 unavailable; they must not imply that messages can be sent.
+
+### Family homepage (modernized-evolution)
+
+The banner uses the original family photograph in `public/cafe-gourmand.webp`.
+The carousel takes the ten newest illustrated recipes in the selected language
+by editorial creation date, falling back to recipe creation date. The nine
+category tiles use photos from the same catalog. Additional WordPress categories
+remain under the archives disclosure. Recipe records and URLs are unchanged.
+
+For local photos, put `NEXT_PUBLIC_RECIPE_MEDIA_BASE_URL` with the approved
+public HTTPS media base in `.env.development.local` next to `package.json`.
+Restart development after editing it. Keep this out of `.env.local` and CI.

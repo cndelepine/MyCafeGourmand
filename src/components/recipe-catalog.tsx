@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { resolveRecipeMediaUrl } from "@/lib/recipe-media";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Locale } from "@/content/schema";
 import {
   searchRecipeCatalogEntries,
@@ -22,6 +24,10 @@ type RecipeCatalogLabels = {
 };
 
 type RecipeCatalogProps = {
+  readonly discovery: ReactNode;
+  readonly pagination: ReactNode;
+  readonly slogan: string;
+  readonly heading: string;
   readonly labels: RecipeCatalogLabels;
   readonly locale: Locale;
   readonly recipes: readonly RecipeCatalogEntry[];
@@ -29,6 +35,7 @@ type RecipeCatalogProps = {
 };
 
 export function RecipeCatalog({
+  discovery, pagination, slogan, heading,
   labels,
   locale,
   recipes,
@@ -56,7 +63,12 @@ export function RecipeCatalog({
           throw new Error("Recipe search index is invalid.");
         }
         if (!controller.signal.aborted) {
-          setSearchRecipes(index.recipes);
+          // The predev index is generated before Next loads development env files.
+          setSearchRecipes(index.recipes.map((entry) => {
+            const hero = entry.hero;
+            if (!hero?.src.startsWith("/recipes/media/wordpress/")) return entry;
+            return { ...entry, hero: { ...hero, src: resolveRecipeMediaUrl(hero.src) } };
+          }));
         }
       })
       .catch((error: unknown) => {
@@ -86,48 +98,61 @@ export function RecipeCatalog({
 
   return (
     <>
-      <form
-        className="catalog-search"
-        onReset={(event) => {
-          event.preventDefault();
-          setQuery("");
-          setSearchFailed(false);
-        }}
-        onSubmit={(event) => event.preventDefault()}
-        role="search"
-      >
-        <label htmlFor={searchId}>{labels.searchLabel}</label>
-        <div className="catalog-search-row">
-          <input
-            aria-describedby={statusId}
-            id={searchId}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setSearchFailed(false);
-            }}
-            placeholder={labels.searchPlaceholder}
-            type="search"
-            value={query}
-          />
-          <button type="reset">{labels.clearSearch}</button>
+      <div className="coffee-banner">
+        <div className="coffee-inner">
+          <div className="coffee-copy">
+            <h1>My Café Gourmand</h1>
+            <p>{slogan}</p>
+            <form
+              className="catalog-search"
+              onReset={(event) => {
+                event.preventDefault();
+                setQuery("");
+                setSearchFailed(false);
+              }}
+              onSubmit={(event) => event.preventDefault()}
+              role="search"
+            >
+              <label htmlFor={searchId}>{labels.searchLabel}</label>
+              <div className="catalog-search-row">
+                <input
+                  aria-describedby={statusId}
+                  id={searchId}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setSearchFailed(false);
+                  }}
+                  placeholder={labels.searchPlaceholder}
+                  type="search"
+                  value={query}
+                />
+                <button type="reset">{labels.clearSearch}</button>
+              </div>
+            </form>
+          </div>
+          <Image unoptimized src="/cafe-gourmand.webp" alt="" width={2048} height={1536} loading="eager" />
         </div>
-      </form>
-
-      <p aria-live="polite" className="search-status" id={statusId}>
-        {status}
-      </p>
-
-      {matchingRecipes.length > 0 ? (
-        <RecipeCardGrid recipes={matchingRecipes} viewRecipe={labels.viewRecipe} />
-      ) : (
-        <p className="empty-catalog">
-          {searchFailed
-            ? labels.searchUnavailable
-            : searching
-              ? labels.noSearchResults
-              : labels.emptyCatalog}
+      </div>
+      {!searching && discovery}
+      <section className="catalog home-results" id="recipes" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">{searching ? labels.searchLabel : heading}</h2>
+        <p aria-live="polite" className="search-status" id={statusId}>
+          {status}
         </p>
-      )}
+
+        {matchingRecipes.length > 0 ? (
+          <RecipeCardGrid recipes={matchingRecipes} viewRecipe={labels.viewRecipe} />
+        ) : (
+          <p className="empty-catalog">
+            {searchFailed
+              ? labels.searchUnavailable
+              : searching
+                ? labels.noSearchResults
+                : labels.emptyCatalog}
+          </p>
+        )}
+        {!searching && pagination}
+      </section>
     </>
   );
 }

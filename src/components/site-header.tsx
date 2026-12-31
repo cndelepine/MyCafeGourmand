@@ -18,6 +18,7 @@ export type SiteHeaderTranslation = {
 type SiteHeaderProps = {
   locale: Locale;
   page: "editorial" | "gallery" | "landing" | "recipe";
+  menu?: readonly { name: string; path: string }[];
   translations?: readonly SiteHeaderTranslation[];
 };
 
@@ -73,7 +74,7 @@ const navigationLabels: Record<Locale, {
   }
 };
 
-export function SiteHeader({ locale, page, translations }: SiteHeaderProps) {
+export function SiteHeader({ locale, page, translations, menu }: SiteHeaderProps) {
   const labels = navigationLabels[locale];
   const editorialLandingPage = findEditorialLandingPage(locale, editorialCatalog);
   const recipePath = page === "landing" ? "#recipes" : getLocaleHomePath(locale);
@@ -82,7 +83,15 @@ export function SiteHeader({ locale, page, translations }: SiteHeaderProps) {
     : new Map(translations.map((translation) => [translation.locale, translation.path]));
   const siteLinks = (
     <>
-      <Link href={recipePath}>{labels.recipes}</Link>
+      {menu?.length ? (
+        <details className="recipe-menu">
+          <summary>{labels.recipes}</summary>
+          <div>
+            <Link href={recipePath}>{labels.recipes}</Link>
+            {menu.map(({ name, path }) => <Link key={path} href={path}>{name}</Link>)}
+          </div>
+        </details>
+      ) : <Link href={recipePath}>{labels.recipes}</Link>}
       {editorialLandingPage ? (
         <Link href={getEditorialPath(editorialLandingPage)}>
           {editorialLandingPage.title ?? labels.recipes}

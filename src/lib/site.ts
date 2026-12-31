@@ -268,7 +268,7 @@ const landingCopy: Record<
     clearSearch: "Clear",
     noSearchResults: "No recipes match your search.",
     searchLabel: "Search recipes",
-    searchPlaceholder: "Search by title, ingredient, or method",
+    searchPlaceholder: "Search by recipe or ingredient",
     searchResults: "recipes found",
     loadingSearch: "Loading all recipes…",
     searchUnavailable: "Search is temporarily unavailable. Browse with the page links below.",
@@ -300,7 +300,7 @@ const landingCopy: Record<
     clearSearch: "Effacer",
     noSearchResults: "Aucune recette ne correspond à votre recherche.",
     searchLabel: "Rechercher des recettes",
-    searchPlaceholder: "Rechercher par titre, ingrédient ou préparation",
+    searchPlaceholder: "Recette ou ingrédient",
     searchResults: "recettes trouvées",
     loadingSearch: "Chargement de toutes les recettes…",
     searchUnavailable:
@@ -333,7 +333,7 @@ const landingCopy: Record<
     clearSearch: "Очистить",
     noSearchResults: "Рецепты по вашему запросу не найдены.",
     searchLabel: "Поиск рецептов",
-    searchPlaceholder: "Искать по названию, ингредиенту или способу",
+    searchPlaceholder: "Рецепт или ингредиент",
     searchResults: "рецептов найдено",
     loadingSearch: "Загружаются все рецепты…",
     searchUnavailable:
