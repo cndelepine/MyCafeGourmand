@@ -22,6 +22,12 @@ npm run dev
 Do not copy `node_modules`, `.next`, `out`, generated search assets, or
 migration outputs between checkouts.
 
+The separately invoked [private recipe editor proof](docs/private-recipe-editor.md)
+uses `npm run editor:local` with an exact private directory outside Git.
+It is not `npm run dev`, a Next admin route, a public static editor bundle,
+or a publisher. Its actual drafts/backup/history stay outside the checkout;
+only deliberately synthetic seed fixtures and code belong in review.
+
 ## Make a focused change
 
 - Use a topic branch and keep each pull request cohesive.

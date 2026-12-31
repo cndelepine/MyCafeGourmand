@@ -14,8 +14,10 @@ supports two strict persisted document versions:
   original public dates, media and stable hidden display indexes. It is accepted
   only by the explicit proof resolver, **not** the original runtime recipe tree.
 
-The browser editor, URL moves, translation mutation, provenance locks, format
-rewrites, and authored media ingest are not part of this foundation.
+The browser editor is a separate [local M2 proof](../docs/private-recipe-editor.md)
+using only synthetic fixtures outside the public application. URL moves,
+translation mutation, provenance locks, format rewrites and authored media
+ingest are not part of this foundation.
 
 The separate [recipe editor contract](../docs/recipe-editor-contracts.md)
 specifies the M0/B1 contract for editing **both existing and new recipes**:
@@ -23,8 +25,8 @@ immutable v1 originals, complete standalone expanded-v2 exports, private
 drafts/history, and content-only publication enforcement. The local M1 foundation
 implements the provisional schemas, converter, resolver, editing helpers,
 media partitions and offline policy proof. The owner ratified the independent
-validator architecture for local proof only. No real activation, browser editor,
-standing publishing authority or service readiness is implied.
+validator architecture for local proof only. The separate local form does not
+imply real activation, standing publishing authority or service readiness.
 
 ## Local publication foundation proof
 
